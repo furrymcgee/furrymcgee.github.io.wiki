@@ -1,16 +1,16 @@
-### Example footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-svn] how to import subversion footnote:[https://github.com/furrymcgee/btmux] into git footnote:[https://github.com/furrymcgee/btonline-btech]
+:sourcedir: ../git
 
-:sourcedir: ../../blob/master
+### Commands to push a submodule upstream 
+{sourcedir}/git-push.sh footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-push.sh]
 [source,shell]
 ----
-include::{sourcedir}/git/git-svn.sh[]
+include::{sourcedir}/git-push.sh[]
 ----
 
-### Commands footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-push.sh]to push a git submodule upstream 
-
+### Import subversion into git ( btmux footnote:[https://github.com/furrymcgee/btmux] and btonline-btech footnote:[https://github.com/furrymcgee/btonline-btech])
+{sourcedir}/git-svn.sh footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-svn.sh]
 [source,shell]
 ----
-include::{sourcedir}/git/git-push.sh[]
+include::{sourcedir}/git-svn.sh[]
 ----
-
 
