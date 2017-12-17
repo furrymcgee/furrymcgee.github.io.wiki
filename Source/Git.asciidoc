@@ -1,4 +1,0 @@
-# Example footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-svn.sh] how to import subversion footnote:[https://github.com/furrymcgee/btmux] into git footnote:[https://github.com/furrymcgee/btonline-btech]
-
-
-# Commands to push a git submodule upstream footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-push.sh]
