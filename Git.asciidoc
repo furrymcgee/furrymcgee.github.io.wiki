@@ -1,13 +1,16 @@
-# Example footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git] how to import subversion footnote:[https://github.com/furrymcgee/btmux] into git footnote:[https://github.com/furrymcgee/btonline-btech]
-:sourcedir: ..
+### Example footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-svn] how to import subversion footnote:[https://github.com/furrymcgee/btmux] into git footnote:[https://github.com/furrymcgee/btonline-btech]
+
+:sourcedir: ../../blob/master
 [source,shell]
 ----
 include::{sourcedir}/git/git-svn.sh[]
 ----
 
-# Commands footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-push.sh]to push a git submodule upstream 
-:sourcedir: ..
+### Commands footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-push.sh]to push a git submodule upstream 
+
 [source,shell]
 ----
 include::{sourcedir}/git/git-push.sh[]
 ----
+
+
