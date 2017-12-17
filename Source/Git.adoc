@@ -1,3 +1,10 @@
+TEST
+[source,shell]
+----
+include::Git.md[]
+----
+
+
 
 # Join subversion and github repositories
 
