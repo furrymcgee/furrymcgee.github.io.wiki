@@ -1,8 +1,0 @@
-Documentation in asciidoc
-TEST
-[source,txt]
-----
-include::https://raw.githubusercontent.com/furrymcgee/furrymcgee.github.io/master/git-svn.sh[]
-----
-
-
