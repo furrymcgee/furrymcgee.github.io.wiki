@@ -7,7 +7,7 @@
 include::{sourcedir}/git-push.sh[]
 ----
 
-### Import subversion into git ( btmux footnote:[https://github.com/furrymcgee/btmux] and btonline-btech footnote:[https://github.com/furrymcgee/btonline-btech])
+### Import subversion into git 
 {sourcedir}/git-svn.sh footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-svn.sh]
 [source,shell]
 ----
