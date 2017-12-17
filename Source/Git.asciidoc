@@ -1,11 +1,3 @@
-TEST
-[source,shell]
-----
-include::upstream.sh[]
-----
-
-
-
 # Join subversion and github repositories
 
 ## Checkout btonline-btech and btmux repositories

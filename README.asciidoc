@@ -1,1 +1,7 @@
 Documentation in asciidoc
+TEST
+----
+include::Home.md[]
+----
+
+
