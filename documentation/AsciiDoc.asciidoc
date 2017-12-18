@@ -27,8 +27,10 @@ include::{sourcedir}/Home.asciidoc[]
 
 === Attributes
 In AsciiDoc attributes footnote:[{asciidoc}#X18] are a dictionary of global variables.
+Attributes of included documents are valid for the rest of the document.
+Lines with invalid attributes are ignored.
 
-.Attributes in this document for example
+.Attributes in this document
 [source,txt]
 ----
 :sourcedir: ..

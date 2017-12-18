@@ -1,4 +1,8 @@
-== Welcome to the github wiki!
+:http: httpd://github.com/furrymcgee
+:file: https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io
 
-footnote:[https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io/Home.asciidoc]
+== Welcome to the github wiki!
+This is the wiki for all projects of furrymcgee on GitHub. footnote:[{http}]
+The complete source of this wiki is available as git repository. footnote:[{http}/furrymcgee.github.io.wiki.git]
+Single files can be linked online for example this home page. footnote:[{file}/Home.asciidoc]
 
