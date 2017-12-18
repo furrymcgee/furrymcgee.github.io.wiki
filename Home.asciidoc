@@ -1,6 +1,4 @@
-# Welcome to the github wiki!
+== Welcome to the github wiki!
 
-
-[url](https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io/Home.md)
-
+footnote:[https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io/Home.md]
 
