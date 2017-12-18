@@ -1,4 +1,4 @@
 == Welcome to the github wiki!
 
-footnote:[https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io/Home.md]
+footnote:[https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io/Home.asciidoc]
 
