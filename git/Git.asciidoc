@@ -1,4 +1,4 @@
-:sourcedir: ../git
+:sourcedir: .
 
 ### Commands to push a submodule upstream 
 {sourcedir}/git-push.sh footnote:[https://github.com/furrymcgee/furrymcgee.github.io/blob/master/git/git-push.sh]
