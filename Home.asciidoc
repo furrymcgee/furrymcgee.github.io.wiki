@@ -1,4 +1,4 @@
-:http: httpd://github.com/furrymcgee
+:http: https://github.com/furrymcgee
 :file: https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io
 
 == Welcome to the github wiki!
