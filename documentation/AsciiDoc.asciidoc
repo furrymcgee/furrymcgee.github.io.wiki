@@ -1,20 +1,8 @@
 :sourcedir: ..
 :asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
+
 == AsciiDoc
-AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. For conversion of many text formats Pandoc footnote:[https://pandoc.org/] supports asciidoc.
-
-=== Footnotes
-Footnotes footnote:[{asciidoc}#X92] reference external documents.
-
-=== Attributes
-In AsciiDoc the attributes footnote:[{asciidoc}#X18] are a dictionary of global variables.
-
-.Attributes in this document
-[source,txt]
-----
-:sourcedir: ..
-:asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
-----
+AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. For conversion of text Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many other formats.
 
 === Source code formatting
 AsciiDoc has built-in filters footnote:[{asciidoc}#_built_in_filters] for music, source, latex and graphviz.
@@ -22,12 +10,31 @@ AsciiDoc has built-in filters footnote:[{asciidoc}#_built_in_filters] for music,
 === System Macros
 System Macros footnote:[{asciidoc}#_system_macros] are commands for the asciidoc process.
 
-.Source
-\include::{sourcedir}/Home.asciidoc[]
-
-.Output
-include::{sourcedir}/Home.asciidoc[]
-
 === Include directive
 In AsciiDoc documents can be nested in other documents. This is how AsciiDoc includes the Home page for example.
+
+.Input as include directive
+[source,txt]
+----
+\include::{sourcedir}/Home.asciidoc[]
+----
+
+.Output as source text
+[source,txt]
+----
+include::{sourcedir}/Home.asciidoc[]
+----
+
+=== Attributes
+In AsciiDoc attributes footnote:[{asciidoc}#X18] are a dictionary of global variables.
+
+.Attributes in this document for example
+[source,txt]
+----
+:sourcedir: ..
+:asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
+----
+
+=== Footnotes
+Footnotes footnote:[{asciidoc}#X92] reference external documents.
 
