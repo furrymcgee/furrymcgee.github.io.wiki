@@ -8,7 +8,7 @@ AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful
 -----
 # This command generates the HTML version of the current page
 asciidoc -adata-uri -aicondir=$PWD AsciiDoc.asciidoc
-----
+-----
 
 === Source code formatting
 AsciiDoc has built-in filters footnote:[{asciidoc}#_built_in_filters] for music, source, latex and graphviz.
