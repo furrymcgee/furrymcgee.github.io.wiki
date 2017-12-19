@@ -2,7 +2,13 @@
 :asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
 
 == AsciiDoc
-AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. For conversion of documents Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many other formats.
+AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. It converts ASCII text file into HTML or docbook documents. For conversion into other formats Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many more.
+
+[source, shell]
+-----
+# This command generates the HTML version of the current page
+asciidoc -adata-uri -aicondir=$PWD AsciiDoc.asciidoc
+----
 
 === Source code formatting
 AsciiDoc has built-in filters footnote:[{asciidoc}#_built_in_filters] for music, source, latex and graphviz.
