@@ -7,6 +7,11 @@ AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful
 === Source code formatting
 AsciiDoc has built-in filters footnote:[{asciidoc}#_built_in_filters] for music, source, latex and graphviz.
 
+[graphviz]
+---------------------------------------------------------------------
+digraph G { rankdir=LR; Graphviz->AsciiDoc->HTML}
+---------------------------------------------------------------------
+
 === System Macros
 System Macros footnote:[{asciidoc}#_system_macros] are commands for the asciidoc process.
 
