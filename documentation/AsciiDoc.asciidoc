@@ -48,6 +48,17 @@ Lines with invalid attributes are ignored.
 :asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
 ----
 
+=== Images
+[source,txt]
+.Convert Home page to png image
+-----
+ wkhtmltoimage ../Home.html Home.png
+ convert Home.png -scale 256 ../Home.png
+ asciidoc -adata-uri -aiconsdir=$PWD AsciiDoc.asciidoc
+----
+.Image
+image::{sourcedir}/Home.png[height=256]
+
 === Footnotes
 Footnotes footnote:[{asciidoc}#X92] reference external documents.
 
