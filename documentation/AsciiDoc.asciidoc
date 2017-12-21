@@ -2,8 +2,8 @@
 :asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
 
 == AsciiDoc
-AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. It converts ASCII text file into HTML or docbook documents. For conversion into other formats Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many more. The asciidoc program is the implementation of AsciiDoc in Python.
-A Ruby implementation is the asciidoctor footnote:[http://asciidoctor.org/docs/asciidoc-syntax-quick-reference/] program.
+AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. It converts ASCII text file into HTML or docbook documents.
+The asciidoc program is the implementation of AsciiDoc in Python. A Ruby implementation is the asciidoctor footnote:[http://asciidoctor.org/docs/asciidoc-syntax-quick-reference/] program. For conversion of text documents the Haskell implementation Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many more. 
 
 [source, shell]
 -----
@@ -55,7 +55,6 @@ Lines with invalid attributes are ignored.
 -----
  wkhtmltoimage ../Home.html Home.png
  convert Home.png -scale 256 ../Home.png
- asciidoc -adata-uri -aiconsdir=$PWD AsciiDoc.asciidoc
 ----
 .Image
 image::{sourcedir}/Home.png[height=256]
