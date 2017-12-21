@@ -2,7 +2,8 @@
 :asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
 
 == AsciiDoc
-AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. It converts ASCII text file into HTML or docbook documents. For conversion into other formats Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many more.
+AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. It converts ASCII text file into HTML or docbook documents. For conversion into other formats Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many more. The asciidoc program is the implementation of AsciiDoc in Python.
+A Ruby implementation is the asciidoctor footnote:[http://asciidoctor.org/docs/asciidoc-syntax-quick-reference/] program.
 
 [source, shell]
 -----
