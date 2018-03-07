@@ -53,6 +53,7 @@ Lines with invalid attributes are ignored.
 [source,txt]
 .Convert Home page to png image
 -----
+ asciidoc ../Home.asciidoc
  wkhtmltoimage ../Home.html Home.png
  convert Home.png -scale 256 ../Home.png
 ----
