@@ -1,0 +1,72 @@
+:sourcedir: ../..
+:asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
+
+== AsciiDoc
+AsciiDoc footnote:[http://www.methods.co.nz/asciidoc/] is a simple and  powerful method of documentation. It converts ASCII text file into HTML or docbook documents.
+The asciidoc program is the implementation of AsciiDoc in Python. A Ruby implementation is the asciidoctor footnote:[http://asciidoctor.org/docs/asciidoc-syntax-quick-reference/] program. For conversion of text documents the Haskell implementation Pandoc footnote:[https://pandoc.org/] supports AsciiDoc and many more. 
+
+[source, shell]
+-----
+# This command generates the HTML version of the current page
+asciidoc -adata-uri -aicondir=$PWD AsciiDoc.asciidoc
+-----
+
+=== Source code formatting
+AsciiDoc has built-in filters footnote:[{asciidoc}#_built_in_filters] for music, source, latex and graphviz.
+
+[graphviz]
+---------------------------------------------------------------------
+digraph G { rankdir=LR; Graphviz->AsciiDoc->HTML}
+---------------------------------------------------------------------
+
+=== System Macros
+System Macros footnote:[{asciidoc}#_system_macros] are commands for the asciidoc process.
+
+=== Include directive
+In AsciiDoc documents can be nested in other documents. This is how AsciiDoc includes the Home page for example.
+
+.Input as include directive
+[source,txt]
+----
+\include::{sourcedir}/wiki/Home.asciidoc[]
+----
+
+.Output as source text
+[source,txt]
+----
+include::{sourcedir}/wiki/Home.asciidoc[]
+----
+
+=== Attributes
+In AsciiDoc attributes footnote:[{asciidoc}#X18] are a dictionary of global variables.
+Attributes of included documents are valid for the rest of the document.
+Lines with invalid attributes are ignored.
+
+.Attributes in this document
+[source,txt]
+----
+:sourcedir: ../..
+:asciidoc: http://www.methods.co.nz/asciidoc/userguide.html
+----
+
+=== Images
+.Convert Home page to png image
+[source,txt]
+-----
+ asciidoc Home.asciidoc
+ wkhtmltoimage Home.html Home.png
+ convert Home.256.png -scale 256 Home.png
+----
+.Image
+image::{sourcedir}/wiki/Home.256.png[height=256]
+
+=== Makefile
+.Generate output with make
+[source,shell]
+-----
+include::{sourcedir}/Makefile[]
+----
+
+=== Footnotes
+Footnotes footnote:[{asciidoc}#X92] reference external documents.
+
