@@ -1,4 +1,0 @@
-:http: https://furrymcgee.github.io/
-:file: https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io
-
-This page in link:{http}/index.html[HTML] and link:{file}/documentation/AsciiDoc.asciidoc[RAW] and format

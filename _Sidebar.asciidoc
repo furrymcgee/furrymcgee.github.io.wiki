@@ -1,0 +1,6 @@
+:http: https://furrymcgee.github.io
+
+link:{http}/index.html[Home]
+link:{http}/Bash.html[Bash]
+link:{http}/AsciiDoc.html[AsciiDoc]
+link:{http}/Git.html[Git]
