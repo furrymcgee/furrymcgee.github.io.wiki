@@ -1,3 +1,6 @@
+.Attributes in this document
+[source,shell]
+---------------------------------------------
 # GNU Bash
 # ========
 # Standard input/output
@@ -286,4 +289,4 @@ seq 8 | sed '1~2{h;d};0~2{G}'
 # sed P;D commands
 seq 6  | sed 'l;N;P;D'
 printf ' 1\n 2\n 3\n4\n5\n 6\n 7\n' | sed '1s/^ //;:a;$!N;s/\n / /;ta;P;D;' --posix
-
+---------------------------------------------
