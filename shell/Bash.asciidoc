@@ -1,0 +1,289 @@
+# GNU Bash
+# ========
+# Standard input/output
+# ---------------------
+# A process uses file descriptors to read and write data from files
+# or other processes. Input, output and errors of each process are 
+# handled by file descriptors.
+# A file descriptor is just a number that represents a stream of process data.
+# The file descriptors can be used to redirect data to other processes.
+# The POSIX commands are read/write and open.
+# Each process has three standard file descriptors:
+#	0 - standard input (stdin)
+#	1 - standard output (stdout)
+#	2 - standard error (stderr)
+#
+# Pipes are pair of file descriptors for unidirectional data channels.
+# They connect the output of a process to the input of another process.
+# Example: Process foo sends data to bar over the pipe | 
+#          foo stdout fd1> is  connected with bar stdin >fd0
+#
+#      foo fd1> | >fd0 bar
+#             ^^^^^
+# The pipe connects the file descriptor fd1 of foo and fd0 of bar.
+# Child processes copy file descriptors of their parent process.
+# The POSIX commands are pipe(2) and dup(2).
+
+# Type of file descriptors are determined by their source.
+# If this is ambiguous the less than or greater than define the direction.
+# Both examples are equal redirection of stderr to stdout
+# The parenthesis create subshells so that the redirection to stops
+# after the process is finished.
+( exec 2>&1 ) 
+( exec 2<&1 )
+
+# Redirection
+# -----------
+# The file descriptors can be used to redirect data to other processes.
+# Child processes copy file descriptors of their parent process.
+# The POSIX commands are pipe(2) and dup(2).
+#
+# Pipes are pair of file descriptors for unidirectional data channels.
+# They connect the output of a process to the input of another process.
+# A pipe connects a pair of file descriptors with each other.
+# The pipe connects the stdout of date and stdin of dd.
+# A pipe connects a pair of file descriptors with each other.
+# The stream over the pipe is unidirectional.
+# A output file discriptor can only be connected to a input file descriptor.
+# The POSIX commands are pipe and dup.
+# Example: The pipe connects stdout of date process with stdin of dd process.
+## ----
+	date >&1 | <&0 dd     
+## ----
+# The same example can be written as
+## ----
+	date | dd     
+## ----
+
+# Named pipe or fifo
+# ------------------
+# A pipe connects two process stdin and stdout.
+# The POSIX commands are pipe and dup.
+# A unnamed pipe connects two process stdin and stdout.
+# This is unidirectional one process sends data and 
+# another process receices data.
+# Fifos are named pipes which are bidirectional like network sockets. 
+# The example from http://en.wikipedia.org/wiki/Netcat redirects data 
+# from a webserver to localhost.
+# The first process listens on localhost and sends data to webserver.
+# This process is unidirectional thats why another process receices data.
+# The first process listens on localhost:12345 and sends data to webserver:80.
+# The netcat stdin and stdour are unidirectional.
+# This process is unidirectional thats why another process receices data
+# Two dd processes can be connected with a pipe and fifo.
+#       -----< fifo <-----
+#      v                 ^
+#     dd                 dd
+#      v                 ^
+#       -----> pipe >----
+# 
+# In the next example two dd process connected with each other.
+# It is a quite useless but working example in the shell.
+## ----
+bash <<-'EOF'
+	mkfifo
+	<fifo dd | dd >fifo
+EOF
+## ----
+
+# A file output file discriptor cant be connected to a input.
+# In the yash shell there is operator >>| for pipeline redirection.
+# Another shell can be invoked from bash with input from a here document.
+## ----
+yash <<-'EOF'
+	exec 3>>|4
+	<&4 dd | dd >&3
+EOF
+## ----
+
+# Process substitution
+# --------------------
+# In Bash redirection can be used together with process substitution.
+# Some examples that uses file descriptor and process substitution.
+# Example: File descriptor and process substitution
+# Some examples uses file descriptor and process substitution.
+( { exec 0>&-  3< <(seq 6) 4>&1- ; } ; {  0>&3- pv -qL 2 >&4- ; } ; exec >&3-  ; ls /proc/$BASHPID/fd >&4-  )
+
+# Another example
+# Some examples uses file descriptor and process substitution.
+# Educational example of file descriptor and process substitution
+# The example uses a subshell with input from a here document.
+
+# Two dd process connected with each other
+## ----
+bash <<-'EOF'
+	mkfifo
+	<fifo dd | dd >fifo
+EOF
+## ----
+
+# A file output file discriptor cant be connected to a input in bash.
+# The yash shell has a operator for pipeline redirection
+## ----
+yash <<-'EOF'
+	exec 3>>|4
+	<&4 dd | dd >&3
+EOF
+## ----
+
+# Educational example of file descriptor and process substitution
+## ----
+(
+	# Create file descriptors through process substitution
+	exec >&- 		   # close stdout
+	exec 3> >(tac >&2) # output to stderr
+	exec 4< <(date)    # input from date
+	exec 5< <(seq 3)   # input sequence of numbers
+
+	# Join all input streams and redirect to stderr
+	cat \
+		<(cat <&4) \
+		<(cat <&5) \
+		| tee >(cat >&3) >&3
+)
+
+# In Bash coproc returns a pair file descriptors for input and output
+# Similar to named pipes coproc command can be used to redirect data streams.
+# A coproc returns a pair of file descriptors for input and output.
+# This example uses file descriptors of coproc.
+# For closing the filedescriptor eval is required.
+# Otherwise there is error 'exec: 60: not found'.
+# https://www.linuxjournal.com/content/bash-co-processes
+bash <<-'EOF'
+	coproc { tac ; }
+	date >&${COPROC[1]}
+	eval "exec ${COPROC[1]}>&-"
+	cat <&${COPROC[0]}
+EOF
+
+# There are a some problems with bash's coproc.
+# Array variables are not exported like filedescriptors.
+# This is in bash 4.4 (man bash | grep -A16 BUGS).
+# This does not work because of the pipe between coproc and tee.
+# It returns 'Bad file descriptor'
+# Note: This can be done with as compound command
+# { date | tee ; } >&${COPROC[1]}
+bash -e <<-'ERROR'
+	coproc BAD { head | nl; }
+	date | tee >&${BAD[1]}
+ERROR
+
+# The filedescriptors can be duplicated.
+# In this  way they are exported and closing them is easier.
+bash -e <<-'EOF'
+	coproc { head | nl; }
+	exec 3<&${COPROC[0]}-
+	exec 4<&${COPROC[1]}-
+	date | tee >&4
+	exec 4>&-
+EOF
+
+# A second coproc is necessary to join two streams.
+# At some point the input must be closed before reading the output.
+# But there is a warning about multiple coproc in Bash version 4.4.
+# https://unix.stackexchange.com/questions/86270/how-do-you-use-the-command-coproc-in-various-shells 
+# This example uses file descriptors of coproc
+# But there is a warning about multiple coproc in Bash version 4.4.
+# A coproc returns a pair file descriptors for input and output
+# In Bash coproc returns a pair file descriptors for input and output
+bash -e <<-'EOF'
+(
+	seq 123 | {
+		coproc A { head | nl; };
+		coproc B { tail | nl; };
+		tee >(cat >&${A[1]}) > >(cat >&${B[1]});
+		eval exec "${A[1]}>&- ${B[1]}>&-";
+		join <(cat <&${A[0]}) <(cat <&${B[0]});
+	}
+)
+EOF
+
+# A file output file discriptor can not connect to a input.
+# Joining the result of different threads requires coproc or named pipes.
+# But there is a warning about multiple coproc in Bash version 4.4.
+# https://unix.stackexchange.com/questions/86270/how-do-you-use-the-command-coproc-in-various-shells 
+# The coproc can be replaced with fifo or yash pipline redirection.
+# The yash shell has pipeline redirection.
+# Another shell can be invoked from bash.
+# Both shells use with a here document for input.
+# In GNU Bash 4.4 there is a warning about multiple coproc.
+# Yash shell has a >>| operator which creates a pipe in a similar way as coproc.
+# The commands 4>>|5 and 6>>|7 join head and tail of the input.
+# https://unix.stackexchange.com/questions/86270/how-do-you-use-the-command-coproc-in-various-shells 
+# Yash shell has a >>| operator which creates a pipe in a similar way as coproc.
+# The two pipes (4>>|5 and 6>>|7) join head and tail of the input.
+# It creates two filedescriptor like the coproc bash.
+bash <<-'EOF'
+	exec yash -c 'exec bash 3>>|4'
+EOF
+
+# Both shells can be invoked with input from a here document.
+# Unfortunately yash can not process substitution.
+# Example: Join head and tail with yash pipeline redirection.
+yash <<-'YASH'
+	seq 123 | {
+		exec 3<&0 4>>|5 6>>|7
+		bash <<-'BASH'
+			tee <&3 >(head | nl >&4) > >(tail | nl >&6)
+			exec 4>&- 6>&-
+			join <(cat <&5) <(cat <&7)
+            ls /proc/$BASHPID/fd
+		BASH
+	}
+YASH
+
+# The xargs and parallel programs can execute multiple process at same time.
+# Joining the result of different threads is difficult.
+# Execute bash command string return from parallel
+bash -exc "$( cat <<-EOF
+	# wait for tmux terminal to start
+	sleep 3
+	# execute 6 parallel sleep processes in tmux
+	coproc {
+		# parallel starts tmux and returns a attach command
+		seq 6 | tac \
+		parallel --tmux --max-procs 4 sleep 2>&1 | \
+		head -n1 | \
+		cut -d: -f2
+	}
+	exec ${COPROC[1]}>&-
+	cat <&${COPROC[0]}
+	wait
+EOF
+)"
+
+# Stream editor sed
+# =================
+# Streams can be manipulated with the sed command.
+# It is one of the simple but powerful commands.
+# The exmple swaps every other line of the input.
+# There are GNU specific commands like evaluate.
+# It is not documented in the man page.
+info sed --index-search='evaluate'
+# A process pipeline that greps upgrades from debian package log file.
+bash <<-'EOF'
+	cat /var/log/dpkg.log{.1,} | \
+	grep -P '.{20}upgrade' | \
+	cut -d' ' -f4,5,7 | \
+	sed 's/:/ /' | \
+	grep -o '[^[:space:]]*' | \
+	sed  -n -e 'p;n;x;n;p;x;p;' | \
+	grep xserver -A+2 | \
+	paste - - - -d_ | \
+	xargs urlencode | \
+	tr '[[:upper:]]' '[[:lower:]]' | \
+	sed 's/$/.deb/'
+EOF
+
+# With sed monitor file and execute commands with sed
+stdbuf -o0 bash <<-'EOF'
+        tail -F fifo | xxd -p -c1 | sed s/.*/date/e | xargs -I@ printf %q\\n @
+EOF
+
+# Examples: Pattern space and hold space, branches and evaluate.
+seq 8 | sed '1~2{h;d};0~2{G}'
+
+# sed P;D commands
+seq 6  | sed 'l;N;P;D'
+printf ' 1\n 2\n 3\n4\n5\n 6\n 7\n' | sed '1s/^ //;:a;$!N;s/\n / /;ta;P;D;' --posix
+
