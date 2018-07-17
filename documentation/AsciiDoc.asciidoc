@@ -28,13 +28,13 @@ In AsciiDoc documents can be nested in other documents. This is how AsciiDoc inc
 .Input as include directive
 [source,txt]
 ----
-\include::{sourcedir}/wiki/Home.asciidoc[]
+\include::{sourcedir}/wiki/Wiki.asciidoc[]
 ----
 
 .Output as source text
 [source,txt]
 ----
-include::{sourcedir}/wiki/Home.asciidoc[]
+include::{sourcedir}/wiki/Wiki.asciidoc[]
 ----
 
 === Attributes
@@ -50,15 +50,15 @@ Lines with invalid attributes are ignored.
 ----
 
 === Images
-.Convert Home page to png image
+.Convert Wiki page to png image
 [source,txt]
 -----
- asciidoc Home.asciidoc
- wkhtmltoimage Home.html Home.png
- convert Home.256.png -scale 256 Home.png
+ asciidoc Wiki.asciidoc
+ wkhtmltoimage Wiki.html Wiki.png
+ convert Wiki.256.png -scale 256 Wiki.png
 ----
 .Image
-image::{sourcedir}/wiki/Home.256.png[height=256]
+image::{sourcedir}/wiki/Wiki.256.png[height=256]
 
 === Makefile
 .Generate output with make
