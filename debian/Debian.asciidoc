@@ -1,0 +1,335 @@
+.Debian
+[source,shell]
+---------------------------------------------
+
+## Netboot and preseed
+## -------------------
+## Debian automated installation with dhcp and tftp.
+## Dhcp bootfile option can be used for ipxe or a debian preseed config.
+## There is a conflict when qemu and debian use dhcp filename option for
+## pxelinux.0 and preseed.cfg!
+## The ipxe boot file may be loaded from tftp.
+## It may require additional configuration in dnsmasq.conf.
+
+## - https://www.debian.org/releases/stable/i386/ch04s05
+## - https://www.iana.org/assignments/bootp-dhcp-parameters/bootp-dhcp-parameters.txt
+## - http://ipxe.org/howto/chainloading#breaking_the_loop_with_an_embedded_script
+## - https://jpmens.net/2011/07/18/network-booting-machines-over-http/
+## - http://www.briancarpio.com/2012/04/04/system-automation-part-1/
+
+## [source,sh]
+## -----------
+# Download netboot files
+apt-get install debian-installer-9-netboot-i386 -y
+#wget -r --no-parent --no-host-directories --cut-dirs 7 http://ftp.debian.org/debian/dists/stable/main/installer-i386/current/images/netboot/
+#curl -o- http://ftp.debian.org/debian/dists/stable/main/installer-i386/current/images/netboot/netboot.tar.gz | tar xzf -
+
+# Boot with debian mini.iso and dhcp bootfile preseed.cfg
+wget http://ftp.debian.org/debian/dists/stable/\
+	main/installer-i386/current/images/netboot/mini.iso
+
+# Boot with pxelinux.0 as dhcp bootfile 
+qemu-system-i386 -net nic \
+	-net user,tftp=/usr/lib/debian-installer/images/9/i386/text,bootfile=/pxelinux.0 \
+	-m 512 -boot c -drive format=raw,file=disk.img --enable-kvm
+
+# Examples with preseed config as dhcp bootfile and mini.iso
+qemu-system-i386 -net nic \
+	-net user,tftp=$PWD,bootfile=tftp://10.0.2.2/d-i/stretch/./preseed.cfg \
+	-m 512 -cdrom mini.iso -boot d -drive format=raw,file=disk.img --enable-kvm
+
+# Load kernel from qemu
+qemu-system-i386 -net nic \
+	-net user,tftp=$PWD,bootfile=tftp://10.0.2.2/d-i/stretch/./preseed.cfg \
+	-kernel /usr/lib/debian-installer/images/9/i386/text/debian-installer/i386/linux \
+	-initrd /usr/lib/debian-installer/images/9/i386/text/debian-installer/i386/initrd.gz \
+	-append auto=true \
+	-m 512 -boot c -drive format=raw,file=disk.img --enable-kvm
+
+# Configuration files for ipxe over tftp
+cat >> tftpboot/pxelinux.cfg/default <<IPXE
+timeout 10
+default pxe
+label pxe
+	menu label ^pxe
+	kernel ipxe.lkrn
+		append initrd=pxe.cfg
+IPXE
+
+cat > tftpboot/pxe.cfg <<IPXE
+dhcp
+kernel debian-installer/i386/linux auto=true priority=critical vga=788 initrd=debian-installer/i386/initrd.gz netcfg/disable_dhcp=true url=tftp://10.0.2.2/preseed.cfg ip=10.0.2.100:::255.255.255.0:linux:eth0:on
+initrd debian-installer/i386/initrd.gz
+boot
+IPXE
+## -----------
+
+## Custom repository
+## -----------------
+
+## - https://wiki.debian.org/DebianRepository
+## - https://debian-handbook.info/browse/stable/sect.setup-apt-package-repository.html
+## - https://lists.debian.org/debian-mentors/2006/04/msg00294.html
+
+## -----
+mkdir -p dists/experimental/main/binary-amd64
+mkdir -p dists/experimental/main/source
+find $OLDPWD -maxdepth 1 -name "*gradle*deb" -type f -exec cp -a {} dists/experimental/main/binary-amd64 \;
+find $OLDPWD -maxdepth 1 -name "*gradle*xy" -type f -exec cp -a {} dists/experimental/main/source \;
+
+while read; do
+    cat > dists/experimental/main/$REPLY/Release <<-EOF
+    Origin: Debian
+    Label: Debian
+    Suite: experimental
+    Codename: experimental
+    Valid-Until: $(date --rfc-2822 --utc --date=@1600000000)
+    Architectures: amd64
+    Components: main
+    Description: Debian x.y Unstable - Not Released
+EOF
+done <<ARCH
+binary-amd64
+source
+ARCH
+
+dpkg-scanpackages dists/experimental/main/binary-amd64/ > \
+    dists/experimental/main/binary-amd64/Packages
+dpkg-scansources dists/experimental/main/source/ > \
+    dists/experimental/main/source/Sources
+
+> dists/experimental/Release apt-ftparchive release dists/experimental \
+    -o APT::FTPArchive::Release::Architectures="amd64 source" \
+    -o APT::FTPArchive::Release::Codename="experimental" \
+    -o APT::FTPArchive::Release::Components="main" \
+    -o APT::FTPArchive::Release::Description="Description: Experimental packages - not released use at your own risk." \
+    -o APT::FTPArchive::Release::Label="Debian" \
+    -o APT::FTPArchive::Release::Origin="Debian" \
+    -o APT::FTPArchive::Release::Suite="experimental" \
+
+exit
+
+# sign files
+gpg --yes -abs -o dists/experimental/Release.gpg dists/experimental/Release
+gpg --clearsign -o dists/experimental/InRelease dists/experimental/Release
+
+
+# import signatures on client
+gpg --recv-key --keyserver localhost 0123456789ABCDEF
+gpg --list-sigs
+gpg --export 0123456789ABCDEF > /usr/share/keyrings/archive-keyring.gpg
+
+cat >> /etc/apt/sources.list <<APT
+deb [signed-by=/usr/share/keyrings/archive-keyring.gpg] ftp://localhost/debian experimental main
+deb-src [signed-by=/usr/share/keyrings/archive-keyring.gpg] ftp://localhost/debian experimental main
+APT
+## -----
+
+#Installation
+apt install -o Dpkg::Options::="--force-confnew" 
+
+# Packages
+apt install etckeeper
+apt install packaging-dev debtags debmake dgit config-package-dev
+
+# Packages
+apt install packaging-dev debtags debmake dgit
+apt install dwww debian-policy debian-handbook debian-kernel-handbook debian-reference-en developers-reference doc-debian maint-guide newbiedoc debconf-doc apt-doc debian-faq debian-history debian-installer aptitude-doc-en harden-doc
+apt install --install-suggests packaging-dev debtags dgit dwww surfraw aptitude
+
+# Debug
+apt install strace ltrace uftrace gdb valgrind
+apt install libstdc++-7-doc
+
+apt install --install-suggests packaging-dev debtags dgit dwww surfraw aptitude
+
+# Packages
+apt install packaging-dev debtags debmake dgit config-package-dev
+apt install dwww debian-policy debian-handbook debian-kernel-handbook debian-reference-en developers-reference doc-debian maint-guide newbiedoc debconf-doc apt-doc debian-faq debian-history debian-installer aptitude-doc-en harden-doc
+apt install --install-suggests packaging-dev debtags dgit dwww surfraw aptitude
+apt install packaging-dev debtags debmake dgit dwww
+
+# Debug
+apt install strace ltrace uftrace gdb valgrind
+apt install libstdc++-7-doc
+apt install --install-suggests packaging-dev debtags dgit dwww surfraw aptitude
+
+apt install \
+	apt-doc \
+	aptitude-doc-en \
+	bash-doc \
+	debian-faq \
+	debian-handbook \
+	debian-history \
+	debian-installer \
+	debian-policy \
+	debian-reference-en \
+	doc-debian \
+	harden-doc \
+	manpages \
+	newbiedoc
+
+# Developers documentation
+apt install \
+	cppreference-doc-en-html \
+	cppreference-doc-en-qch \
+	debconf-doc \
+	debian-kernel-handbook \
+	developers-reference
+	maint-guide \
+	debian-maintainers \
+	manpages-dev \
+
+debtags grep devel::editor 2>&- | tagcoll related -d 11 emacs
+debtags cat | tagcoll implications
+debtags cat | tagcoll reverse | cut -f 1 -d ' ' | grep role::
+debtags cat | grep automake | tagcoll reverse | cut -d: -f -3 | sort | uniq
+
+man apt_preferences
+sudo gem install asccidoc-include-ext mail-room
+https://debian-administration.org/
+https://www.debian.org/doc/manuals/debian-handbook/sect.debian-internals.en.html#dsa-team
+
+apt-config dump
+apt install libpod-index-perl
+bash /etc/cron.weekly/dwww
+dhelp
+dlocate 
+dpkg-statoverride
+debtags
+grep-available
+dpkg-divert
+
+## -----
+dgit cloned dgit
+cd dgit
+git checkout -b master
+dgit gbp-build
+## -----
+
+## Debuild
+## -------
+
+## Building a Debian package from source is simple.
+## The script records build steps from the terminal and paste it online
+
+## [source,sh]
+## -----
+#!/bin/bash
+# Install required packages
+apt install devscripts bsdutils
+apt build-dep debbugs/experimental
+
+# Record typescript with script
+script -c "$( cat <<-'SCRIPT'
+	set -e -x
+	cd $(mktemp -d)
+	apt source debbugs/experimental
+	cd debbugs-*
+	debuild -uc -us
+	SCRIPT
+)"
+## -----
+
+## Bugtracking
+## -----------
+## -----
+BROWSER=w3m bts show debbugs
+## -----
+
+## Pathes
+## -------
+## Patching a source package
+
+## [source,sh]
+## -----
+apt install quilt
+cd $(mktemp -d)
+apt source debbugs
+cd debbugs-*
+quilt import -f <( cat <<-PATCH
+PATCH
+)
+## -----
+
+
+# Creating a Debian repositoru
+
+aptitude install fuseiso debootstrap schroot
+cd /tmp && mkdir sid
+wget https://cdimage.debian.org/cdimage/daily-builds/sid_d-i/current/multi-arch/iso-cd/debian-testing-amd64-i386-netinst.iso
+
+cd $(mktemp -d) && cd -
+fuseiso debian-testing-amd64-i386-netinst.iso $OLDPWD
+debootstrap --verbose --no-check-gpg testing sid file://$OLDPWD
+schroot -c sid
+
+rsync -a /mnt/loop/pool .
+debootstrap --verbose --keyring=/usr/share/keyrings/archive-keyring.gpg sid /mnt/tmp/sid-chroot file:///apt/debian/
+debootstrap --verbose --no-check-gpg sid /mnt/tmp/sid file:///var/cache/apt/
+
+2> out strace -f debootstrap --keyring=/usr/share/keyrings/archive-keyring.gpg sid /mnt/tmp/sid-chroot file:///var/cache/apt/debian/
+
+sudo debootstrap --no-check-gpg stable /mnt/tmp/test/ file:///mnt/tmp/debian/
+sudo debootstrap --no-check-gpg stable /mnt/tmp/testing file:///mnt/tmp/debian/
+
+> Release cat <<EOF
+Archive: unstable
+Origin: Debian
+Label: Debian
+Component: main
+Components: main
+Architecture: amd64
+> EOF
+aptitude update
+~~~
+
+
+aptitude install gpg dirmngr
+>> /etc/apt/sources.list <<EOF
+# https://wiki.debian.org/DebianRepository/UseThirdParty
+# gpg --export 0123456789ABCDEF > /usr/share/keyrings/archive-keyring.gpg
+deb [signed-by=/usr/share/keyrings/archive-keyring.gpg] file:/srv/reprepro/debian /
+deb-src [signed-by=/usr/share/keyrings/archive-keyring.gpg] file:/srv/reprepro/debian /
+EOF
+			
+# Generate gpg signatures to sign Debian packages 
+# Debian packages use gpg signatures
+# gpg --export 0123456789ABCDEF > /usr/share/keyrings/archive-keyring.gpg
+gpg --quick-gen-key --yes $(whoami)
+gpg --list-sigs --with-keygrip
+gpg --keyid-format long --fingerprint 0123456789ABCDEF
+gpg --send-key --keyserver example.com 0123456789ABCDEF
+gpg --recv-key --keyserver example.com 0123456789ABCDEF
+gpg --export --armor | gpg --import --armor
+gpg --armor --export 0123456789ABCDEF | sudo apt-key add -
+#gpg --export 0123456789ABCDEF | sudo apt-key add -
+#apt-key list
+#wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+
+gpg --output revoke.asc --gen-revoke 01234567
+https://wiki.debian.org/Subkeys
+https://njh.eu/keyserver
+https://debian-administration.org/article/451/Submitting_your_GPG_key_to_a_keyserver
+
+
+> /etc/apt/sources.list cat <<EOF
+deb file:/var/www/html/packages/amd64/ /
+deb-src file:/var/www/html/packages/amd64/ /
+EOF
+
+# Create a debian mirror
+> gpg.conf cat <<'EOF'
+trusted-key sdasdsa
+EOF
+export GNUPGHOME=$PWD
+debmirror --verbose --debug .
+gpg --list-packets --verbose < .temp/dists/stretch/Release.gpg 
+gpg --receive EF0F382A1A7B6500
+gpg --edit-key EF0F382A1A7B6500 trust
+gpg --verify .temp/dists/stretch/Release.gpg .temp/dists/stretch/Release
+ln -s pubring.kbx trustedkeys.kbx
+gpgv .temp/dists/stretch/Release.gpg .temp/dists/stretch/Release 
+
+debmirror --verbose --progress --debug --keyring pubring.kbx .
+---------------------------------------------
