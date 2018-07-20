@@ -3,5 +3,6 @@
 link:{http}/index.html[Home]
 link:{http}/AsciiDoc.html[AsciiDoc]
 link:{http}/Bash.html[Bash]
+link:{http}/Debian.html[Debian]
 link:{http}/Git.html[Git]
 link:{http}/Wiki.html[Wiki]
