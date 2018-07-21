@@ -84,9 +84,8 @@ git config --file .gitmodules --remove-section submodule.m4
 ----
 
 === Repositoy urls
-Regardless of the location of a submodule the url should always be an absolute path or uri. 
-Relative paths do not work from other locations or after a clone.
-Thats why all repositorys should be mirrored outside home directory.
+Submodule urls will be cloned.
+Thats way a relative url or a public url is recommended.
 
 === Reinitalization
 The hash of the submodule is stored in the index file.
