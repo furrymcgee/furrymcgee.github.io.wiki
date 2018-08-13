@@ -125,7 +125,7 @@ deb-src [signed-by=/usr/share/keyrings/archive-keyring.gpg] ftp://localhost/debi
 APT
 ## -----
 
-#Installation
+=Installation
 apt install -o Dpkg::Options::="--force-confnew" 
 
 # Packages
@@ -134,7 +134,7 @@ apt install packaging-dev debtags debmake dgit config-package-dev
 
 # Packages
 apt install packaging-dev debtags debmake dgit
-apt install dwww debian-policy debian-handbook debian-kernel-handbook debian-reference-en developers-reference doc-debian maint-guide newbiedoc debconf-doc apt-doc debian-faq debian-history debian-installer aptitude-doc-en harden-doc
+apt install dwww debian-policy debian-handbook debian-kernel-handbook debian-reference-en developers-reference doc-debian maint-guide newbiedoc debconf-doc apt-doc debian-faq debian-history debian-installer aptitude-doc-en harden-doc intallation-guide-amd64
 apt install --install-suggests packaging-dev debtags dgit dwww surfraw aptitude
 
 # Debug
@@ -328,8 +328,6 @@ gpg --list-packets --verbose < .temp/dists/stretch/Release.gpg
 gpg --receive EF0F382A1A7B6500
 gpg --edit-key EF0F382A1A7B6500 trust
 gpg --verify .temp/dists/stretch/Release.gpg .temp/dists/stretch/Release
-ln -s pubring.kbx trustedkeys.kbx
 gpgv .temp/dists/stretch/Release.gpg .temp/dists/stretch/Release 
 
 debmirror --verbose --progress --debug --keyring pubring.kbx .
----------------------------------------------
