@@ -1,0 +1,388 @@
+:http: .
+Virtualization
+==============
+
+Qemu and VirtualBox virtualize guest hardware for Windows and Linux hosts.
+Linux containers use the host kernel and virtualize the operating system.
+
+Qemu
+----
+- https://www.qemu.org
+- https://wiki.debian.org/QEMU
+
+[source, sh]
+----
+# Installation
+apt install qemu-system kvm syslinux extlinux ipxe grub-pc-bin dosfstools -y
+
+# Run qemu and built in vnc server
+qemu-system-x86_64 -vnc :0 --enable-kvm -cpu host -smp 1 -m 1G -net nic,model=rtl8139 -net user -drive file=VirtualXPVHD -usbdevice tablet \
+#-usb -device usb-host,hostbus=1,hostaddr=27 -device usb-host,hostbus=1,hostaddr=31
+
+# Start without graphics and rdp
+qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -device rtl8139,netdev=host,mac=52:55:0a:00:02:02 -netdev user,id=host,net=192.168.76.0/24,hostfwd=tcp::3389-:3389 -drive file=VirtualXPVHD --nographic --soundhw ac97  -usbdevice tablet -nographic -vnc :0 -monitor stdio -serial none
+----
+
+
+
+Disk images
+~~~~~~~~~~~
+
+Mounting disk images
+[source,sh]
+-----
+# Create and mount a raw image
+qemu-img convert VirtualXPVHD -O raw windows.raw
+cd $(mkdir -v $(basename $(losetup --find --partscan --show windows.raw))| cut -d\' -f2 )
+cd -
+mount /dev/$(basename $OLDPWD)p1 $OLDPWD
+ls $OLDPWD
+umount $OLDPWD
+rmdir $OLDPWD
+losetup -D
+
+# Mount vhd disk image
+guestmount -a VirtualXPVHD -o nonempty .
+-----
+
+Boot floppy with syslinux and ipxe
+[source, sh]
+-----
+dd count=0 seek=2880 of=boot.dsk 
+mkdosfs boot.dsk
+syslinux boot.dsk
+cd $(mkdir -v $(basename $(losetup -f)) | cut -d\' -f 2)
+mount $OLDPWD/boot.dsk .
+cat > syslinux.cfg <<-CFG
+	default ipxe
+	label ipxe
+	kernel ipxe.lkrn
+	append initrd=ipxe.cfg
+CFG
+
+cp /usr/lib/ipxe/ipxe.lkrn .
+cat > ipxe.cfg <<-IPXE
+	#!ipxe
+	dhcp
+	kernel debian-installer/i386/linux auto=true priority=critical vga=788 initrd=debian-installer/i386/initrd.gz netcfg/disable_dhcp=true url=tftp://10.0.2.2/preseed.cfg
+	initrd debian-installer/i386/initrd.gz
+	boot
+IPXE
+umount . && cd - && rmdir $OLDPWD
+-----
+
+Create a bootable hard disk image with grub, ipxe and extlinux
+[source, sh]
+-----
+dd count=0 seek=1M of=disk.img
+sfdisk disk.img <<-SFDISK
+	label: dos
+	label-id: 0x5c81f5df
+	device: disk.img
+	unit: sectors
+
+	disk.img1 : start=2048, size=1046528, type=83, bootable
+SFDISK
+
+cd $(mkdir -v $(basename $(losetup --find --partscan --show disk.img )) | cut -d\' -f 2) && cd -
+mkfs /dev/$(basename $OLDPWD)p1
+mount /dev/$(basename $OLDPWD)p1 $OLDPWD && cd -
+mkdir boot/grub -p
+cat > boot/grub/grub.cfg <<-GRUB
+	timeout=5
+	menuentry "Network boot (iPXE)" {
+		linux16 /ipxe.lkrn
+		initrd16 /ipxe.cfg
+	}
+GRUB
+
+cp /usr/lib/ipxe/ipxe.lkrn .
+cat > ipxe.cfg <<-IPXE
+	#!ipxe
+	dhcp
+	kernel debian-installer/i386/linux auto=true priority=critical vga=788 initrd=debian-installerx/i386/initrd.gz url=tftp://10.0.2.2/preseed.cfg
+	initrd debian-installer/i386/initrd.gz
+	boot
+IPXE
+
+grub-install --target=i386-pc --boot-directory=/tmp/loop0/boot $OLDPWD/disk.img
+umount . && cd - && rmdir $OLDPWD
+losetup -D
+
+cd $(mkdir -v $(basename $(losetup --find --show disk.img --offset $((512*2048)))) | cut -d\' -f 2)
+mount /dev/$(basename $PWD) . 
+cd - && cd -
+cp /usr/lib/ipxe/ipxe.lkrn .
+> extlinux.conf cat <<-CFG
+	default ipxe
+	label ipxe
+	kernel ipxe.lkrn
+	append initrd=ipxe.cfg
+CFG
+losetup --detach /dev/$(basename $PWD)
+cd - && umount $OLDPWD && rmdir $OLDPWD
+-----
+
+Network
+~~~~~~~
+
+Virtual distributed ethernet VDE
+
+- http://wiki.virtualsquare.org/wiki/index.php/VDE_Basic_Networking
+- http://www.innervoice.in/blogs/2013/12/08/tap-interfaces-linux-bridge/
+
+[source,sh]
+-----
+apt-get install vde2
+cat >> /etc/network/interfaces.d/vde <<-VDE
+	auto vde0
+		iface vde0 inet static
+		address 10.0.2.1
+		netmask 255.255.255.0
+		vde2-switch -t vde0
+		vde2-slirp -dhcp
+----
+
+VDE with QEMU guests
+--------------------
+
+[source,sh]
+----
+# Commands for virtula network
+vde_pcapplug -s /run/vde.ctl eth0
+slirpvde -s /var/run/vde2/vde0.ctl -m 660
+dpipe vde_plug /var/run/vde2/vde0.ctl/ -m 660 -g vde2-net = vde_plug -m 660 -g vde2-net /var/run/vde2/mytap.ctl/
+vde_pcapplug -m 660 -g vde2-net -s /var/run/vde2/mytap.ctl tap0
+
+qemu-system-x86_64 -enable-kvm -m 2G -hda VirtualXPVHD
+ -nographic -monitor stdio -serial none -netdev vde,sock=/var/run/vde2/vde0.ctl,
+id=vde -cpu host -device rtl8139,netdev=vde -vnc :0
+
+----
+
+VirtualBox
+----------
+Virtual machine configuration of VirtualBox VBoxManage
+- https://www.virtualbox.org
+[source,sh]
+-----
+Install virtualbox and the vboxdrv kernel module.
+apt-get install virtualbox-qt virtualbox linux-kernel-headers virtualbox-guest-additions
+
+# Create a windows virtual guest
+VBoxManage setextradata global GUI/Input/HostKeyCombination 65507
+
+VBoxManage createvm --name "$(basename $PWD)" --register --basefolder /tmp
+VBoxManage storagectl "$(basename $PWD)" --name IDE --add ide
+VBoxManage storageattach "$(basename $PWD)" --storagectl IDE --port 0 --device 0 --type dvddrive --medium /usr/share/virtualbox/VBoxGuestAdditions.iso
+VBoxManage modifyvm "$(basename $PWD)" --cpus 1 --memory 1042 --ioapic on --accelerate3d on --nic1 nat --cableconnected1 on --vrde off #--boot1 disk --boot2 floppy
+#VBoxManage storagectl "$(basename $PWD)" --name FLOPPY --add floppy
+#VBoxManage storageattach "$(basename $PWD)" --storagectl FLOPPY --port 0 --device 0 --type fdd --medium /opt/VirtualBox/floppy.img
+#VBoxManage createmedium disk --filename "$(basename $PWD)" --size 5000
+VBoxManage storageattach "$(basename $PWD)" --storagectl IDE --port 0 --device 1 --type hdd --mtype immutable --medium "$(basename $PWD)"
+VBoxManage sharedfolder add "$(basename $PWD)" --name "$(basename $PWD)" --hostpath $PWD
+
+VBoxManage startvm "$(basename $PWD)" --type gui
+VBoxManage startvm "$(basename $PWD)" --type headless
+#VBoxManage extpack install [--replace] <tarball>
+
+VBoxManage internalcommands createrawvmdk -rawdisk /dev/sdb1 -filename sdb1.vmdk
+VBoxManage storageattach "$(basename $PWD)" --storagectl IDE --device 1 --port 1 --type hdd --medium sdb1.vmdk
+VBoxManage sharedfolder add "$(basename $PWD)" --name USB --hostpath "/mnt/usb/VirtualBox"
+
+VBoxManage controlvm "$(basename $PWD)" pause
+VBoxManage controlvm "$(basename $PWD)" savestate
+VBoxManage controlvm "$(basename $PWD)" resume
+VBoxManage controlvm "$(basename $PWD)" poweroff
+VBoxManage discardstate "$(basename $PWD)" 
+
+VBoxManage unregistervm "$(basename $PWD)" --delete
+-----
+
+Windows XP
+----------
+In VirtualBox the Windows image works without changes.
+For qemu the Windows image requires different drivers.
+
+Here are some links about this problem:
+
+- https://web.archive.org/web/20150314202921/http://support.microsoft.com/en-us/kb/314082
+- http://0x0badc0de.blogspot.ch/2013/05/converting-windows-virtual-machine-from.html
+- https://www.heise.de/ct/10/08/links/172.shtml
+- ftp://ftp.heise.de/pub/ct/listings/1008-172.zip
+- https://www.microsoft.com/en-us/download/8002
+
+[source, sh]
+-----
+# Download Windows XP image
+cd $(mktemp -d)
+wget https://download.microsoft.com/download/7/2/C/72C7BAB7-2F32-4530-878A-292C20E1845A/WindowsXPMode_en-us.exe
+
+# Requirements for qemu drivers
+apt-get install p7zip-full qemu ntfs-3g dosfstools libguestfs-tools cabextract
+usermod -a $(getent passwd 1000 | cut -d: -f1) -G disk,kvm
+-----
+Create virtual Windows XP machine
+link:{http}/VirtualXPVHD.html[VirtualXPVHD]
+
+Linux containers
+----------------
+
+Linux containers use the linux kernel to virtualize the operating system.
+
+- https://linuxcontainers.org
+
+[source,sh]
+-----
+# Install LXC
+apt-get install gnome-boxes virsh lvm2 lxc cgroupfs-mount cgmanager iptables docker.io systemd-containers
+
+cat > /etc/lxc/default.conf <<-'LXC'
+	lxc.aa_profile = unconfined
+	lxc.network.type = veth
+	lxc.network.link = lxcbr0
+	lxc.network.flags = up
+	lxc.network.hwaddr = 00:16:3e:xx:xx:xx
+LXC
+
+cat > /etc/lxc/dnsmasq.conf <<-'LXC'
+	interface=lxcbr0
+	bind-interfaces
+	domain=local,10.0.3.0/24
+	dhcp-range=10.0.3.100,10.0.3.200,1h
+	dhcp-option=40,local
+	log-dhcp
+LXC
+
+cat > /etc/default/lxc-net <<-'LXC'
+	USE_LXC_BRIDGE="true"
+	LXC_BRIDGE="lxcbr0"
+	LXC_ADDR="10.0.3.1"
+	LXC_NETMASK="255.255.255.0"
+	LXC_NETWORK="10.0.3.0/24"
+	LXC_DHCP_RANGE="10.0.3.2,10.0.3.254"
+	LXC_DHCP_MAX="253"
+	LXC_DHCP_CONFILE="/etc/lxc/dnsmasq.conf"
+	LXC_DOMAIN=""
+LXC
+
+# Create and start LXC containers
+service lxe-net restart
+mount -t tmpfs tmpfs /var/lib/lxc
+lxe-create -n busybox -t busybox
+lxe-destroy -n busybox -t busybox
+
+lxc-create --name=debian --template=debian
+lxc-start --name=debian
+lxc-attach --name=debian
+-----
+
+Chroot
+~~~~~~~
+This creates a new root filesystem without container
+[source,sh]
+-----
+# Some virtual guests are missing a kernel module for mounting iso images as loop device.
+# This requires fuseiso package.
+apt-get install debootstrap schroot fuseiso -y
+
+wget --no-check-certificate https://cdimage.debian.org/cdimage/archive/8.10.0/amd64/iso-cd/debian-8.10.0-amd64-netinst.iso
+
+cd $(mktemp -d)
+fuseiso $OLDPWD/debian-*-amd64-xfce-CD-1.iso .
+
+cd $(mktemp -d)
+debootstrap --include=perl,vim,sudo,man --verbose --no-check-gpg stable . file://$OLDPWD
+chmod 755 .
+
+bash -e -x <<-SCHROOT
+	cat > /etc/schroot/chroot.d/schroot.conf <<-EOF
+		# schroot chroot definitions.
+		# See schroot.conf(5) for complete documentation of the file format.
+		[default]
+		description=Debian
+		type=directory
+		directory=$PWD
+		preserve-environment=false
+		groups=sudo
+		union-type=overlay
+	EOF
+SCHROOT
+-----
+
+
+KVM
+---
+Kernel based virtual machine with btrfs disk image.
+- https://www.linux-kvm.org/page/Using_VirtIO_NIC
+- http://btrfs.wiki.kernel.org
+[source,sh]
+-----
+apt install kvmtool dracut dracut-config-generic vde2
+cd $(mktemp -d)
+
+# setup disk image
+dd count=0 seek=4M of=disk.img && \
+losetup --find --show disk.img | while read; do
+	echo $REPLY
+	mkfs.btrfs $REPLY
+	cd $(mktemp -d) && cd -
+	mount $REPLY $OLDPWD && cd -
+	btrfs subvolume create HEAD
+	btrfs subvolume snapshot -r HEAD $(date -Ih)
+
+	#cleanup
+	cd -
+	umount $OLDPWD
+	rmdir $OLDPWD
+	losetup -D
+	rm disk.img
+done
+
+wget -c -r -nc -np -nH -nd -P amd64 http://cdn-fastly.deb.debian.org/debian/dists/stable/main/installer-amd64/current/images/netboot/debian-installer/amd64/
+
+lkvm run -d /dev/loop0 -k amd64/linux -i amd64/initrd.gz -p 'root=/dev/vda rootflags=subvol=HEAD'
+----
+
+# QEMU cross platform
+--------------------
+
+In virtualization with KVM the guest and host use the same cpu instructions.
+With QEMU a different processor architecture can be emulated.
+
+Debian GNU/Linux on IBM S/390
+[source, sh]
+----
+# Download and install software requirements
+apt install crossbuild-essential-s390x qemu-system-s390x
+wget -L -r -nd -np -nH -P generic \
+	http://cdn-aws.deb.debian.org/debian/dists/stretch/main/installer-s390x/current/images/generic/
+
+# The boot image is availabe as source
+git clone https://git.qemu.org/git/qemu.git
+git submodule update --init roms/SLOF
+
+# Boot configuration can ignore errors
+patch -p1 <<-'EOF'
+	diff --git a/configure b/configure
+	index 58862d2ae8..316dcd20d3 100755
+	--- a/configure
+	+++ b/configure
+	@@ -52,7 +52,6 @@ print_error() {
+	 
+	 error_exit() {
+	     print_error "$@"
+	-    exit 1
+	 }
+	 
+	 do_compiler() {
+EOF
+
+sh configure --cross-prefix=s390x-linux-gnu-
+make -C pc-bios/s390-ccw
+
+qemu-system-s390x \
+	-bios s390-ccw.img \
+	-kernel generic/kernel.debian \
+	-initrd generic/initrd.debian
+----
