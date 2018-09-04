@@ -1,0 +1,5 @@
+.Shell script for Virtual Windows XP
+[source,sh]
+-----
+include::VirtualXPVHD.sh[]
+-----
