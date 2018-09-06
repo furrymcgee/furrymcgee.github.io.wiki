@@ -1,0 +1,9 @@
+.header on
+.mode column
+.width 10
+SELECT quote(readfile('temp.zip')) AS X;
+CREATE VIRTUAL TABLE temp.zip USING zipfile('temp.zip');
+DELETE FROM temp.zip;
+INSERT INTO temp.zip(name, data) VALUES('dir1', NULL);           -- Add directory
+INSERT INTO temp.zip(name, data) VALUES('m.txt', 'abcdefghi');   -- Add regular file
+SELECT * FROM temp.zip;
