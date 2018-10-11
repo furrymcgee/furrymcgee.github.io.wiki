@@ -18,12 +18,15 @@
 #
 # Pipes are pair of file descriptors for unidirectional data channels.
 # They connect the output of a process to the input of another process.
-# Example: Process foo sends data to bar over the pipe | 
-#          foo stdout fd1> is  connected with bar stdin >fd0
-#
-#      foo fd1> | >fd0 bar
-#             ^^^^^
-# The pipe connects the file descriptor fd1 of foo and fd0 of bar.
+# A pipe can only connect a output file discriptor to a input file descriptor.
+# Example: The pipe connects stdout of date process with stdin of dd process.
+## ----
+	date 1>&1 | 0<&0 dd     
+## ----
+# The same example can be written as
+## ----
+	date | dd     
+## ----
 # Child processes copy file descriptors of their parent process.
 # The POSIX commands are pipe(2) and dup(2).
 
@@ -41,38 +44,16 @@
 # Child processes copy file descriptors of their parent process.
 # The POSIX commands are pipe(2) and dup(2).
 #
-# Pipes are pair of file descriptors for unidirectional data channels.
-# They connect the output of a process to the input of another process.
-# A pipe connects a pair of file descriptors with each other.
-# The pipe connects the stdout of date and stdin of dd.
-# A pipe connects a pair of file descriptors with each other.
-# The stream over the pipe is unidirectional.
-# A output file discriptor can only be connected to a input file descriptor.
-# The POSIX commands are pipe and dup.
-# Example: The pipe connects stdout of date process with stdin of dd process.
-## ----
-	date >&1 | <&0 dd     
-## ----
-# The same example can be written as
-## ----
-	date | dd     
-## ----
 
 # Named pipe or fifo
 # ------------------
 # A pipe connects two process stdin and stdout.
 # The POSIX commands are pipe and dup.
 # A unnamed pipe connects two process stdin and stdout.
-# This is unidirectional one process sends data and 
+# The pipe is unidirectional one process sends data and 
 # another process receices data.
-# Fifos are named pipes which are bidirectional like network sockets. 
-# The example from http://en.wikipedia.org/wiki/Netcat redirects data 
-# from a webserver to localhost.
-# The first process listens on localhost and sends data to webserver.
-# This process is unidirectional thats why another process receices data.
-# The first process listens on localhost:12345 and sends data to webserver:80.
-# The netcat stdin and stdour are unidirectional.
-# This process is unidirectional thats why another process receices data
+# Fifos are named pipes which are unidirectional.
+# A pipe with a fifo works like a network sockets. 
 # Two dd processes can be connected with a pipe and fifo.
 #       -----< fifo <-----
 #      v                 ^
@@ -88,47 +69,37 @@ bash <<-'EOF'
 	<fifo dd | dd >fifo
 EOF
 ## ----
+#
+# Another example is on http://en.wikipedia.org/wiki/Netcat.
+# Two netcat processes redirect data from a webserver to localhost.
+# One process listens on localhost:12345 and sends data to webserver:80.
+# The other process receives data from the webserver.
+#
 
-# A file output file discriptor cant be connected to a input.
-# In the yash shell there is operator >>| for pipeline redirection.
+# Besides pipe and fifo there are other ways to connect output with input filedescriptors.
+# Bash coproc can replace fifo and 
+# in yash shell there is operator >>| for pipeline redirection.
 # Another shell can be invoked from bash with input from a here document.
-## ----
+## --------
 yash <<-'EOF'
 	exec 3>>|4
 	<&4 dd | dd >&3
 EOF
-## ----
+## --------
+
+
 
 # Process substitution
 # --------------------
 # In Bash redirection can be used together with process substitution.
 # Some examples that uses file descriptor and process substitution.
 # Example: File descriptor and process substitution
-# Some examples uses file descriptor and process substitution.
 ( { exec 0>&-  3< <(seq 6) 4>&1- ; } ; {  0>&3- pv -qL 2 >&4- ; } ; exec >&3-  ; ls /proc/$BASHPID/fd >&4-  )
 
 # Another example
 # Some examples uses file descriptor and process substitution.
 # Educational example of file descriptor and process substitution
 # The example uses a subshell with input from a here document.
-
-# Two dd process connected with each other
-## ----
-bash <<-'EOF'
-	mkfifo
-	<fifo dd | dd >fifo
-EOF
-## ----
-
-# A file output file discriptor cant be connected to a input in bash.
-# The yash shell has a operator for pipeline redirection
-## ----
-yash <<-'EOF'
-	exec 3>>|4
-	<&4 dd | dd >&3
-EOF
-## ----
-
 # Educational example of file descriptor and process substitution
 ## ----
 (
@@ -183,6 +154,7 @@ EOF
 
 # A second coproc is necessary to join two streams.
 # At some point the input must be closed before reading the output.
+
 # But there is a warning about multiple coproc in Bash version 4.4.
 # https://unix.stackexchange.com/questions/86270/how-do-you-use-the-command-coproc-in-various-shells 
 # This example uses file descriptors of coproc
@@ -263,7 +235,17 @@ EOF
 # There are GNU specific commands like evaluate.
 # It is not documented in the man page.
 info sed --index-search='evaluate'
-# A process pipeline that greps upgrades from debian package log file.
+# Examples: Pattern space and hold space, branches and evaluate.
+seq 8 | sed '1~2{h;d};0~2{G}'
+seq 6  | sed -e's/^/seq /' -e 's/$/ | paste -s/e'
+printf ' 1\n 2\n 3\n4\n5\n 6\n 7\n' | sed '1s/^ //;:a;$!N;s/\n / /;ta;P;D;'
+
+# With sed monitor file and execute commands with sed
+stdbuf -o0 bash <<-'EOF'
+        tail -F fifo | xxd -p -c1 | sed s/.*/date/e | xargs -I@ printf %q\\n @
+EOF
+
+# A process pipeline that greps upgrades from debian package log file:
 bash <<-'EOF'
 	cat /var/log/dpkg.log{.1,} | \
 	grep -P '.{20}upgrade' | \
@@ -289,4 +271,6 @@ seq 8 | sed '1~2{h;d};0~2{G}'
 # sed P;D commands
 seq 6  | sed 'l;N;P;D'
 printf ' 1\n 2\n 3\n4\n5\n 6\n 7\n' | sed '1s/^ //;:a;$!N;s/\n / /;ta;P;D;' --posix
+
+seq 3 | xargs -0 --arg-file <(yes "wc -l" | head) bash -c
 ---------------------------------------------
