@@ -1,3 +1,4 @@
+:http: .
 = Debian
 
 == Installation
@@ -91,12 +92,8 @@ view /usr/share/tasksel/descs/debian-tasks.desc
 --------------
 
 
-== Devuan debootstrap
-.Devuan
-[source,shell]
----------------------------------------------
-include::debootstrap.sh[]
----------------------------------------------
+== Devuan SAMBA server with debootstrap and KVM
+link:{http}/Devuan.html[Devuan SAMBA server]
 
 == Netboot and preseed
 
@@ -173,6 +170,7 @@ The script records build steps from the terminal and paste it online
 
 === Debug build
 DEB_BUILD_OPTIONS=nostrip,noopt
+gdb --directory /usr/lib/debug/ -p 1234
 
 .dgit
 [source,shell]
