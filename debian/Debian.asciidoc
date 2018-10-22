@@ -92,8 +92,6 @@ view /usr/share/tasksel/descs/debian-tasks.desc
 --------------
 
 
-== Devuan SAMBA server with debootstrap and KVM
-link:{http}/Devuan.html[Devuan SAMBA server]
 
 == Netboot and preseed
 
@@ -206,7 +204,7 @@ script -c "$( cat <<-'SCRIPT'
 .gradle
 [source,shell]
 ---------------------------------------------
-include::gradle.sh[]
+include::debuild.sh[]
 ---------------------------------------------
 
 .quilt
@@ -381,3 +379,6 @@ time sudo -u postgres bash <<-'BASH'
 BASH
 --------------
 
+== Devuan 
+=== Debootstrap SAMBA server with debootstrap and KVM
+include::Devuan.asciidoc[]

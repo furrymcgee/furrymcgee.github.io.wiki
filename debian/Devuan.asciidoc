@@ -1,0 +1,11 @@
+== Devuan
+
+Devuan is a GNU/Linux operating system mirroring the Debian distribution without systemd and dbus requirements.
+
+=== debootstrap
+
+.Devuan
+[source,shell]
+---------------------------------------------
+include::debootstrap.sh[]
+---------------------------------------------

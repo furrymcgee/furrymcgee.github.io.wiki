@@ -161,7 +161,7 @@ qemu-system-x86_64 -nographic -append console=ttyS0
 qemu-system-x86_64 -enable-kvm -m 2G -hda VirtualXPVHD -nographic -monitor stdio -serial none -netdev vde,sock=/var/run/vde2/vde0.ctl,id=vde -cpu host -device rtl8139,netdev=vde -vnc :0 
 
 # Routing
-sysctl -w net.ipv4.ip_forward=1
+sysctl net.ipv4.ip_forward=1
 iptables -n -t nat -L
 iptables -t nat -A POSTROUTING -s 192.168.33.254/24 ! -d 192.168.33.254/24 -j MASQUERADE
 lkvm run -k vmlinuz-4.18.5-300.fc29.x86_64 -i initramfs-4.18.5-300.fc29.x86_64.img -d disk.img -n -m 2000 -p 'root=UUID=04277801-2387-4949-a82a-46b5d6f2dbd4'
@@ -329,7 +329,7 @@ apt install kvmtool dracut dracut-config-generic vde2
 cd $(mktemp -d)
 
 # setup disk image
-dd count=0 seek=4M of=disk.img && \
+dd count=0 seek=6M of=disk.img && \
 losetup --find --show disk.img | while read; do
 	echo $REPLY
 	mkfs.btrfs $REPLY
@@ -343,7 +343,6 @@ losetup --find --show disk.img | while read; do
 	umount $OLDPWD
 	rmdir $OLDPWD
 	losetup -D
-	rm disk.img
 done
 
 wget -c -r -nc -np -nH -nd -P amd64 http://cdn-fastly.deb.debian.org/debian/dists/stable/main/installer-amd64/current/images/netboot/debian-installer/amd64/
@@ -351,8 +350,11 @@ wget -c -r -nc -np -nH -nd -P amd64 http://cdn-fastly.deb.debian.org/debian/dist
 lkvm run -d /dev/loop0 -k amd64/linux -i amd64/initrd.gz -p 'root=/dev/vda rootflags=subvol=HEAD' -n
 ----
 
+== Devuan SAMBA server with debootstrap and KVM
+link:{http}/Devuan.html[Devuan SAMBA server]
+
 # QEMU cross platform
---------------------
+---------------------
 
 In virtualization with KVM the guest and host use the same cpu instructions.
 With QEMU a different processor architecture can be emulated.

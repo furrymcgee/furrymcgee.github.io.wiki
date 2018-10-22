@@ -1,0 +1,11 @@
+== Samba
+
+The Samba project provides tools for Linux/Windows interoperability.
+
+=== SMB/CIFS
+
+.Devuan
+[source,shell]
+---------------------------------------------
+include::../debian/debootstrap.sh[]
+---------------------------------------------
