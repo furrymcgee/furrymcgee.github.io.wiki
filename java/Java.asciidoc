@@ -1,0 +1,29 @@
+:http: .
+== Java
+
+Java, Gradle, Maven, Eclipse
+
+Java programs run in a virtual machine independent of the operating system. 
+
+=== Maven
+
+Maven is the java package and dependency management tool. Java repositories can be used by Windows and Linux operating systems. With a SMB the repository can be used as a local repository for both operating systems.
+
+- http://download.eclipse.org/technology/m2e/releases/1.3
+
+.Samba
+link:{http}/Devuan.html[Devuan SMB server]
+
+.Maven
+[source,shell]
+---------------------------------------------
+include::maven.sh[]
+---------------------------------------------
+
+=== Gradle
+
+.Gradle
+[source,shell]
+---------------------------------------------
+include::../debian/debuild.sh[]
+---------------------------------------------
