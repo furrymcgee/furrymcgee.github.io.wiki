@@ -5,14 +5,12 @@ Java, Gradle, Maven, Eclipse
 
 Java programs run in a virtual machine independent of the operating system. 
 
-=== Maven
+=== Tools
 
 Maven is the java package and dependency management tool. Java repositories can be used by Windows and Linux operating systems. With a SMB the repository can be used as a local repository for both operating systems.
 
 - http://download.eclipse.org/technology/m2e/releases/1.3
-
-.Samba
-link:{http}/Devuan.html[Devuan SMB server]
+- link:{http}/XML.html[XML]
 
 .Maven
 [source,shell]
@@ -20,7 +18,8 @@ link:{http}/Devuan.html[Devuan SMB server]
 include::maven.sh[]
 ---------------------------------------------
 
-=== Gradle
+.Samba
+link:{http}/Devuan.html[Devuan SMB server]
 
 .Gradle
 [source,shell]

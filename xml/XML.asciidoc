@@ -1,0 +1,18 @@
+:http: .
+== The Extensible Markup Language XML
+
+The XML specification defines a language for text based data files. It includes XSD schema definitions for validation and XSLT for stylesheet transformation. Many additional tools are available to parse and query data.
+
+=== Programming XML with XQilla
+
+The Java package and dependency management tool Maven uses a XML based Project Object Model definition. The dependencies are defined in pom.xml files. The pom.xml files can be prepared beforehand. Stylesheet definitions or Xquery can be used to preprocess XML files.
+
+- https://en.wikipedia.org/wiki/XQuery#XQuery_and_XSLT_compared
+- http://www.w3.org/TR/xqupdate/
+
+.Xqilla
+[source,shell]
+---------------------------------------------
+include::../java/maven.sh[]
+---------------------------------------------
+
