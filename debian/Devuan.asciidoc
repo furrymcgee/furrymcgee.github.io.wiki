@@ -6,6 +6,6 @@ Devuan is a GNU/Linux operating system mirroring the Debian distribution without
 
 .Devuan
 [source,shell]
----------------------------------------------
+-------------------------
 include::debootstrap.sh[]
----------------------------------------------
+-------------------------

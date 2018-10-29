@@ -101,59 +101,21 @@ There is a conflict when qemu and debian use dhcp filename option (bootfile?) fo
 pxelinux.0 and preseed.cfg!
 The ipxe boot file may be loaded from tftp.
 It may require additional configuration in dnsmasq.conf.
+(dhcp-boot=pxelinux.0)
 
 - https://www.debian.org/releases/stable/i386/ch04s05
+- https://wiki.debian.org/DebianInstaller/Preseed
 - https://www.iana.org/assignments/bootp-dhcp-parameters/bootp-dhcp-parameters.txt
 - http://ipxe.org/howto/chainloading#breaking_the_loop_with_an_embedded_script
 - https://jpmens.net/2011/07/18/network-booting-machines-over-http/
 - http://www.briancarpio.com/2012/04/04/system-automation-part-1/
+- http://hands.com/d-i/
+- file:///usr/share/doc/debian-installer/devel/internals/index.html
 
 .Debian
 [source,shell]
 ---------------------------------------------
-# Download netboot files
-apt-get install debian-installer-9-netboot-i386 -y
-#wget -r --no-parent --no-host-directories --cut-dirs 7 http://ftp.debian.org/debian/dists/stable/main/installer-i386/current/images/netboot/
-#curl -o- http://ftp.debian.org/debian/dists/stable/main/installer-i386/current/images/netboot/netboot.tar.gz | tar xzf -
-
-# Boot with debian mini.iso and dhcp bootfile preseed.cfg
-wget http://ftp.debian.org/debian/dists/stable/\
-	main/installer-i386/current/images/netboot/mini.iso
-
-# Boot with pxelinux.0 as dhcp bootfile 
-qemu-system-i386 -net nic \
-	-net user,tftp=/usr/lib/debian-installer/images/9/i386/text,bootfile=/pxelinux.0 \
-	-m 512 -boot c -drive format=raw,file=disk.img --enable-kvm
-
-# Examples with preseed config as dhcp bootfile and mini.iso
-qemu-system-i386 -net nic \
-	-net user,tftp=$PWD,bootfile=tftp://10.0.2.2/d-i/stretch/./preseed.cfg \
-	-m 512 -cdrom mini.iso -boot d -drive format=raw,file=disk.img --enable-kvm
-
-# Load kernel from qemu
-qemu-system-i386 -net nic \
-	-net user,tftp=$PWD,bootfile=tftp://10.0.2.2/d-i/stretch/./preseed.cfg \
-	-kernel /usr/lib/debian-installer/images/9/i386/text/debian-installer/i386/linux \
-	-initrd /usr/lib/debian-installer/images/9/i386/text/debian-installer/i386/initrd.gz \
-	-append auto=true \
-	-m 512 -boot c -drive format=raw,file=disk.img --enable-kvm
-
-# Configuration files for ipxe over tftp
-cat >> tftpboot/pxelinux.cfg/default <<IPXE
-timeout 10
-default pxe
-label pxe
-	menu label ^pxe
-	kernel ipxe.lkrn
-		append initrd=pxe.cfg
-IPXE
-
-cat > tftpboot/pxe.cfg <<IPXE
-dhcp
-kernel debian-installer/i386/linux auto=true priority=critical vga=788 initrd=debian-installer/i386/initrd.gz netcfg/disable_dhcp=true url=tftp://10.0.2.2/preseed.cfg ip=10.0.2.100:::255.255.255.0:linux:eth0:on
-initrd debian-installer/i386/initrd.gz
-boot
-IPXE
+include::netboot.sh[]
 ---------------------------------------------
 
 Bug#749991

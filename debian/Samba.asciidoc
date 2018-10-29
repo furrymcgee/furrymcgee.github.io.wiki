@@ -7,5 +7,5 @@ The Samba project provides tools for Linux/Windows interoperability.
 .Devuan
 [source,shell]
 ---------------------------------------------
-include::../debian/debootstrap.sh[]
+include::appliance.sh[]
 ---------------------------------------------

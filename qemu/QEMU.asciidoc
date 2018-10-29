@@ -23,6 +23,53 @@ qemu-system-x86_64 -vnc :0 --enable-kvm -cpu host -smp 1 -m 1G -net nic,model=rt
 qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -device rtl8139,netdev=host,mac=52:55:0a:00:02:02 -netdev user,id=host,net=192.168.76.0/24,hostfwd=tcp::3389-:3389 -drive file=VirtualXPVHD --nographic --soundhw ac97  -usbdevice tablet -nographic -vnc :0 -monitor stdio -serial none
 ----
 
+.Debian
+[source,sh]
+-----
+# Download netboot files
+apt-get install debian-installer-9-netboot-i386 -y
+#wget -r --no-parent --no-host-directories --cut-dirs 7 http://ftp.debian.org/debian/dists/stable/main/installer-i386/current/images/netboot/
+#curl -o- http://ftp.debian.org/debian/dists/stable/main/installer-i386/current/images/netboot/netboot.tar.gz | tar xzf -
+
+# Boot with debian mini.iso and dhcp bootfile preseed.cfg
+wget http://ftp.debian.org/debian/dists/stable/\
+	main/installer-i386/current/images/netboot/mini.iso
+
+# Boot with pxelinux.0 as dhcp bootfile 
+qemu-system-i386 -net nic \
+	-net user,tftp=/usr/lib/debian-installer/images/9/i386/text,bootfile=/pxelinux.0 \
+	-m 512 -boot c -drive format=raw,file=disk.img --enable-kvm
+
+# Examples with preseed config as dhcp bootfile and mini.iso
+qemu-system-i386 -net nic \
+	-net user,tftp=$PWD,bootfile=tftp://10.0.2.2/d-i/stretch/./preseed.cfg \
+	-m 512 -cdrom mini.iso -boot d -drive format=raw,file=disk.img --enable-kvm
+
+# Load kernel from qemu
+qemu-system-i386 -net nic \
+	-net user,tftp=$PWD,bootfile=tftp://10.0.2.2/d-i/stretch/./preseed.cfg \
+	-kernel /usr/lib/debian-installer/images/9/i386/text/debian-installer/i386/linux \
+	-initrd /usr/lib/debian-installer/images/9/i386/text/debian-installer/i386/initrd.gz \
+	-append auto=true \
+	-m 512 -boot c -drive format=raw,file=disk.img --enable-kvm
+
+# Configuration files for ipxe over tftp
+cat >> tftpboot/pxelinux.cfg/default <<IPXE
+timeout 10
+default pxe
+label pxe
+	menu label ^pxe
+	kernel ipxe.lkrn
+		append initrd=pxe.cfg
+IPXE
+
+cat > tftpboot/pxe.cfg <<IPXE
+dhcp
+kernel debian-installer/i386/linux auto=true priority=critical vga=788 initrd=debian-installer/i386/initrd.gz netcfg/disable_dhcp=true url=tftp://10.0.2.2/preseed.cfg ip=10.0.2.100:::255.255.255.0:linux:eth0:on
+initrd debian-installer/i386/initrd.gz
+boot
+IPXE
+----
 
 
 Disk images
@@ -146,6 +193,7 @@ cat >> /etc/network/interfaces.d/vde <<-VDE
 VDE with QEMU guests
 --------------------
 
+.Examples
 [source,sh]
 ----
 # Commands for virtula network
@@ -159,12 +207,15 @@ vde_plug2tap
 qemu-system-x86_64 -nographic -append console=ttyS0
 
 qemu-system-x86_64 -enable-kvm -m 2G -hda VirtualXPVHD -nographic -monitor stdio -serial none -netdev vde,sock=/var/run/vde2/vde0.ctl,id=vde -cpu host -device rtl8139,netdev=vde -vnc :0 
+----
 
+.Routing
+[source,sh]
+----
 # Routing
 sysctl net.ipv4.ip_forward=1
 iptables -n -t nat -L
 iptables -t nat -A POSTROUTING -s 192.168.33.254/24 ! -d 192.168.33.254/24 -j MASQUERADE
-lkvm run -k vmlinuz-4.18.5-300.fc29.x86_64 -i initramfs-4.18.5-300.fc29.x86_64.img -d disk.img -n -m 2000 -p 'root=UUID=04277801-2387-4949-a82a-46b5d6f2dbd4'
 ----
 
 VirtualBox
@@ -287,68 +338,51 @@ lxc-attach --name=debian
 Chroot
 ~~~~~~~
 This creates a new root filesystem without container
+
+.schroot
 [source,sh]
 -----
-# Some virtual guests are missing a kernel module for mounting iso images as loop device.
-# This requires fuseiso package.
-apt-get install debootstrap schroot fuseiso -y
-
-wget --no-check-certificate https://cdimage.debian.org/cdimage/archive/8.10.0/amd64/iso-cd/debian-8.10.0-amd64-netinst.iso
-
-cd $(mktemp -d)
-fuseiso $OLDPWD/debian-*-amd64-xfce-CD-1.iso .
-
-cd $(mktemp -d)
-debootstrap --include=perl,vim,sudo,man --verbose --no-check-gpg stable . file://$OLDPWD
-chmod 755 .
-
-bash -e -x <<-SCHROOT
-	cat > /etc/schroot/chroot.d/schroot.conf <<-EOF
-		# schroot chroot definitions.
-		# See schroot.conf(5) for complete documentation of the file format.
-		[default]
-		description=Debian
-		type=directory
-		directory=$PWD
-		preserve-environment=false
-		groups=sudo
-		union-type=overlay
-	EOF
-SCHROOT
+include::../debian/schroot.sh[]
 -----
 
 
 KVM
 ---
-Kernel based virtual machine with btrfs disk image.
+Kernel based virtual machine with btrfs root disk.
 - https://www.linux-kvm.org/page/Using_VirtIO_NIC
 - http://btrfs.wiki.kernel.org
-[source,sh]
------
-apt install kvmtool dracut dracut-config-generic vde2
-cd $(mktemp -d)
 
-# setup disk image
-dd count=0 seek=6M of=disk.img && \
-losetup --find --show disk.img | while read; do
-	echo $REPLY
-	mkfs.btrfs $REPLY
-	cd $(mktemp -d) && cd -
-	mount $REPLY $OLDPWD && cd -
-	btrfs subvolume create HEAD
-	btrfs subvolume snapshot -r HEAD $(date -Ih)
+.kvmtool
+[source,sh]
+-----------
+lkvm run -k vmlinuz-4.18.5-300.fc29.x86_64 -i initramfs-4.18.5-300.fc29.x86_64.img -d disk.img -n -m 2000 -p 'root=UUID=04277801-2387-4949-a82a-46b5d6f2dbd4'
+-----------
+
+.supermin
+[source,sh]
+-----------
+include::../debian/appliance.sh[]
+-----------
+
+.btrfs
+[source,sh]
+-----------
+bash <<-'EOF'
+	dd count=0 seek=6M of=disk.img && \
+	losetup --find --show disk.img 
+| while read; do
+		echo $REPLY
+		mkfs.btrfs $REPLY
+		cd $(mktemp -d) && cd -
+		mount $REPLY $OLDPWD && cd -
+		btrfs subvolume create HEAD
+		btrfs subvolume snapshot -r HEAD $(date -Ih)
+	done
 
 	#cleanup
-	cd -
-	umount $OLDPWD
-	rmdir $OLDPWD
 	losetup -D
-done
-
-wget -c -r -nc -np -nH -nd -P amd64 http://cdn-fastly.deb.debian.org/debian/dists/stable/main/installer-amd64/current/images/netboot/debian-installer/amd64/
-
-lkvm run -d /dev/loop0 -k amd64/linux -i amd64/initrd.gz -p 'root=/dev/vda rootflags=subvol=HEAD' -n
-----
+EOF
+-----------
 
 == Devuan SAMBA server with debootstrap and KVM
 link:{http}/Devuan.html[Devuan SAMBA server]
