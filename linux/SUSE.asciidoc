@@ -1,0 +1,26 @@
+== openSUSE
+
+=== RPM Package Manager
+
+Packages of SUSE and Red Hat distributions use RPM format.
+
+- https://mirrors.opensuse.org/
+- https://build.opensuse.org/
+- https://rpm-packaging-guide.github.io/#prerequisites
+- https://docs.fedoraproject.org/en-US/quick-docs/creating-rpm-packages/index.html
+
+.install
+[source,shell]
+-------------------------
+include::install.sh[]
+-------------------------
+
+.zypper
+[source,shell]
+------
+zypper install gcc rpm-build rpm-devel rpmlint make python bash coreutils diffutils patch rpmdevtools automake libtool
+rsync -av rsync://ftp.gwdg.de/pub/opensuse/repositories/network:/jangouts/openSUSE_Leap_15.0/src/ .
+rpmbuild --rebuild ~/rpmbuild/SRPMS/bello-0.1-1.el7.src.rpmddj
+------
+
+

@@ -2,11 +2,14 @@
 :web: https://furrymcgee.github.io
 :file: https://raw.githubusercontent.com/wiki/furrymcgee/furrymcgee.github.io
 
-== Welcome to the github wiki!
-This is the wiki for all projects of furrymcgee on GitHub. footnote:[{http}]
+== Welcome to the wiki!
+
+This is the wiki for all projects of furrymcgee on GitHub. footnote:[{http}].
+The Wiki is written in AsciiDoc footnote:[http://asciidoc.org/index.html] and markdown footnote:[https://github.github.com/gfm/]. This is the only project with a wiki. The other projects dont use the wiki feature.
 The complete source of this wiki is available as git repository. footnote:[{http}/furrymcgee.github.io.wiki.git]
 Single files can be linked online for example this home page. footnote:[{file}/Wiki.asciidoc]
-
+The weppages are browsable in link:{web}[WEB].
 This page in link:{http}/Wiki.html[HTML] and link:{file}/Wiki.asciidoc[RAW] and format.
 
-The weppages are browsable in link:{web}[WEB].
+.Webpages
+include::./_Sidebar.asciidoc[]

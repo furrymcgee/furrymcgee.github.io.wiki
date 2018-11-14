@@ -11,13 +11,31 @@ The asciidoc program is the implementation of AsciiDoc in Python. A Ruby impleme
 asciidoc -adata-uri -aicondir=$PWD AsciiDoc.asciidoc
 -----
 
+=== Tables
+Table with a title, three columns, a header, and two rows.
+.Table Title
+[source,txt]
+-----
+|===
+|Name of Column 1 |Name of Column 2 |Name of Column 3 
+
+|Cell in column 1, row 1
+|Cell in column 2, row 1
+|Cell in column 3, row 1
+
+|Cell in column 1, row 2
+|Cell in column 2, row 2
+|Cell in column 3, row 2
+|===
+-----
+
 === Source code formatting
 AsciiDoc has built-in filters footnote:[{asciidoc}#_built_in_filters] for music, source, latex and graphviz.
 
 [graphviz]
----------------------------------------------------------------------
-digraph G { rankdir=LR; Graphviz->AsciiDoc->HTML}
----------------------------------------------------------------------
+--------------
+digraph G { rankdir=LR; Graphviz->AsciiDoc->HTML }
+--------------
 
 === System Macros
 System Macros footnote:[{asciidoc}#_system_macros] are commands for the asciidoc process.
@@ -70,3 +88,14 @@ include::{sourcedir}/Makefile[]
 === Footnotes
 Footnotes footnote:[{asciidoc}#X92] reference external documents.
 
+=== Comments
+
+.Comment block
+[source,txt]
+-----
+////
+*Comment* block
+
+Use: hide comments
+////
+-----

@@ -1,6 +1,0 @@
-== Wiki
-The Wiki is written in asciidoc footnote:[http://asciidoc.org/index.html] and markdown footnote:[https://github.github.com/gfm/]. This is the only project with a wiki. The other projects dont use the wiki feature.
-This project uses GitHub Pages as Webserver for the HTML output of the Wiki footnote:[https://furrymcgee.github.io/].
-
-.Webpages
-include::./_Sidebar.asciidoc[]

@@ -20,5 +20,5 @@ Syntax highlighted code block
 [Link](url) and ![Image](src)
 ```
 
-For more details see [GitHub Flavored Markdown](https://guides.github.com/features/mastering-markdown/).
-
+=== GitHub Flavored Markdown Spec
+For more details see [Guides](https://guides.github.com/features/mastering-markdown/) and [Spec](https://github.github.com/gfm/).

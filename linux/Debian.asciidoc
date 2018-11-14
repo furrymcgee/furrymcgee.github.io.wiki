@@ -112,16 +112,21 @@ It may require additional configuration in dnsmasq.conf.
 - http://hands.com/d-i/
 - file:///usr/share/doc/debian-installer/devel/internals/index.html
 
-.Debian
-[source,shell]
----------------------------------------------
-include::netboot.sh[]
----------------------------------------------
+.netboot
+[source,sh]
+--------------
+# Debian netboot installation
+cd $(mktemp -d) && cd ..
+dd count=0 seek=6M of=disk.img
+wget -c -r -nc -np -nH -nd -P amd64 \
+	http://cdn-fastly.deb.debian.org/debian/dists/stable/main/installer-amd64/current/images/netboot/debian-installer/amd64/
+exec lkvm run -n -d disk.img -k amd64/linux -i amd64/initrd.gz -p 'root=/dev/vda auto=true priority=critical url=tftp://192.168.33.100/preseed.cfg'
 
-Bug#749991
-Besides installing dist=stable by default, also testing and sid are supported.
-
-Just adding 'mirror/suite=testing' as additional param to the kernel command line is enough.
+#Bug#749991
+#Besides installing dist=stable by default, also testing and sid are supported.
+#
+#Just adding 'mirror/suite=testing' as additional param to the kernel command line is enough.
+--------------
 
 == Build from source package
 
@@ -201,7 +206,6 @@ done
 BROWSER=w3m bts show debbugs
 -----
 
-
 == GPG
 https://wiki.debian.org/Subkeys
 https://njh.eu/keyserver
@@ -229,6 +233,7 @@ gpg --output revoke.asc --gen-revoke 01234567
 --------------
 
 == Repositories
+
 .debmirror
 [source,shell]
 --------------
@@ -254,8 +259,8 @@ debmirror --verbose --progress --debug --keyring pubring.kbx .
 - https://debian-handbook.info/browse/stable/sect.setup-apt-package-repository.html
 - https://lists.debian.org/debian-mentors/2006/04/msg00294.html
 
-[source,shell]
 .Repository
+[source,shell]
 --------------
 mkdir -p dists/experimental/main/binary-amd64
 mkdir -p dists/experimental/main/source
@@ -314,10 +319,11 @@ deb-src [signed-by=/usr/share/keyrings/archive-keyring.gpg] ftp://localhost/debi
 #deb [signed-by=/usr/share/keyrings/archive-keyring.gpg] file:/srv/reprepro/debian /
 #deb-src [signed-by=/usr/share/keyrings/archive-keyring.gpg] file:/srv/reprepro/debian /
 APT
-			
 --------------
 
 == Ultimate debian database
+
+.udd
 [source,shell]
 --------------
 wget https://udd.debian.org/dumps/udd.dump
@@ -341,6 +347,3 @@ time sudo -u postgres bash <<-'BASH'
 BASH
 --------------
 
-== Devuan 
-=== Debootstrap SAMBA server with debootstrap and KVM
-include::Devuan.asciidoc[]

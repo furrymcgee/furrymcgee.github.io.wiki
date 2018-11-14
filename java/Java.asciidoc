@@ -18,11 +18,3 @@ Maven is the java package and dependency management tool. Java repositories can 
 include::maven.sh[]
 ---------------------------------------------
 
-.Samba
-link:{http}/Devuan.html[Devuan SMB server]
-
-.Gradle
-[source,shell]
----------------------------------------------
-include::../debian/debuild.sh[]
----------------------------------------------

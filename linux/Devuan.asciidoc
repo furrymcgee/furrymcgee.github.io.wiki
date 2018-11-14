@@ -2,10 +2,12 @@
 
 Devuan is a GNU/Linux operating system mirroring the Debian distribution without systemd and dbus requirements.
 
-=== debootstrap
+The debootstrap script creates a new root filesystem.
 
-.Devuan
+.debootstrap
 [source,shell]
 -------------------------
 include::debootstrap.sh[]
 -------------------------
+
+
