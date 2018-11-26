@@ -6,10 +6,10 @@ shopt -s nullglob
 cd $(mktemp -d) && cd ..
 
 # openSUSE or Devuan
-#wget --continue --no-check-certificate \
+wget --continue --no-check-certificate \
+	https://mirror.leaseweb.com/devuan/devuan_ascii/virtual/devuan_ascii_2.0.0_amd64_qemu.qcow2.xz
 #	http://download.opensuse.org/distribution/openSUSE-current/jeos/openSUSE-Leap-15.0-JeOS.x86_64-15.0.1-kvm-and-xen-Snapshot20.99.qcow2 
 	# http://download.opensuse.org/tumbleweed/iso/openSUSE-Tumbleweed-KDE-Live-x86_64-Snapshot20181112-Media.iso || true
-	#https://mirror.leaseweb.com/devuan/devuan_ascii/virtual/devuan_ascii_2.0.0_amd64_qemu.qcow2.xz
 
 [ openSUSE*iso ] && {
 	mount openSUSE* $OLDPWD

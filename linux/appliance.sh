@@ -1,5 +1,5 @@
 #!/bin/sh
-TERM=linux EDITOR=vi schroot -- bash -e -l -i -x -o vi <<-"EOT"
+TERM=linux schroot -- bash -e -l -i -x -o vi <<-"EOT"
 	update-alternatives --set editor /usr/bin/vim.tiny
 	wget -c http://deb.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
 	dpkg -i devuan-keyring*
