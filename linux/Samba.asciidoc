@@ -2,7 +2,11 @@
 
 The Samba project provides tools for Linux/Windows interoperability.
 
-=== Devuan SMB/CIFS server with debootstrap and KVM
+
+=== Windows AD and SMB/CIFS fileserver for UNIX
+
+Samba server with debootstrap and KVM
+
 link:{http}/Devuan.html[Devuan SAMBA server]
 
 .Devuan

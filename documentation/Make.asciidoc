@@ -1,0 +1,46 @@
+:sourcedir: ../..
+
+== Documentation with Make
+
+Documentation requires conversion of different file formats.
+Asciidoc, Ghostscript and Pandoc are tools to convert documents.
+This is a typical use case for Make tool.
+
+Generation of this Website
+
+.html
+[source,sh]
+-----------
+include::../../Makefile[]
+-----------
+
+Here are some scripts for pdf documents.
+
+.pandoc
+[source,sh]
+-----------
+include::markdown.make[]
+-----------
+
+This are rules for ps to pdf conversion with gs.
+
+.ps2pdf
+[source,sh]
+-----------
+include::ps2pdf.make[]
+-----------
+
+This script writes zeros into uuid.
+
+.pdf2md5
+[source,sh]
+-----------
+include::pdf2md5.sh[]
+-----------
+
+.ps2pdf
+[source,sh]
+-----------
+include::ps2pdf.make[]
+-----------
+

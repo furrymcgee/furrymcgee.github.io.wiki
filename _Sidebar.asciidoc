@@ -2,20 +2,16 @@
 
 [cols="2,7a"]
 |===
-|link:{http}/AsciiDoc.html[AsciiDoc], link:{http}/XML.html[XML]
-|Markup Languages
-|link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
-|Command Interpreter
+|link:{http}/Debian.html[Debian], link:{http}/Devuan.html[Devuan], link:{http}/SUSE.html[SUSE], link:{http}/QEMU.html[QEMU]
+|Operating Systems and Virtualization
+|link:{http}/SQLite.html[SQLite], link:{http}/Samba.html[Samba]
+|Databases and Filesystems
+|link:{http}/Make.html[Make], link:{http}/Git.html[Git]
+|Development and Operation
 |link:{http}/Cpp.html[Cpp], link:{http}/Java.html[Java]
 |High Level Programming Languages
-|link:{http}/Debian.html[Debian], link:{http}/Devuan.html[Devuan], link:{http}/SUSE.html[SUSE]
-|GNU/Linux Operating Systems
-|link:{http}/Git.html[Git]
-|Distributed Version Control System
-|link:{http}/QEMU.html[QEMU]
-|Hardware Virtualization
-|link:{http}/SQLite.html[SQLite]
-|File based SQL Database
-|link:{http}/Samba.html[Samba]
-|Windows AD and SMB/CIFS fileserver for UNIX
+|link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
+|Command Interpreter
+|link:{http}/AsciiDoc.html[AsciiDoc], link:{http}/XML.html[XML], link:{http}/Make.html[PDF]
+|Markup Languages and Text Processors
 |===
