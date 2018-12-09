@@ -1,8 +1,42 @@
 == Devuan
 
-Devuan is a GNU/Linux operating system mirroring the Debian distribution without systemd and dbus requirements.
+Devuan is a GNU/Linux operating system mirroring the Debian distribution with no systemd and dbus requirements.
 
 The debootstrap script creates a new root filesystem.
+
+- https://git.devuan.org/devuan/devuan-sdk
+
+.devuan
+[source,shell]
+-------------
+sudo bash -ex <<-'SUDO' | tee log
+	bash -e 2>&1 <<-'EOF'
+		cat -<<-'ENV' |
+			export TMPDIR=/tmp
+		ENV
+		cat - debootstrap.sh |
+		cat - schroot.sh |
+		exec bash -ex
+	EOF
+
+	bash -ex 2>&1 <<-'EOF'
+		exec 3<packages
+		exec 4<ftparchive.sh
+		cd $(
+			schroot --config | 
+			grep ^directory= |
+			cut -d= -f2
+		) || exit 1
+		<&4 exec schroot -- bash -ex
+	EOF
+
+	bash -ex 2>&1 <<-'EOF'
+		exec 5<sdk.sh
+		exec 6<zsh.sh
+		<&5 bash -ex <(cat <&6)
+	EOF
+SUDO
+-------------
 
 .debootstrap
 [source,shell]
@@ -10,4 +44,27 @@ The debootstrap script creates a new root filesystem.
 include::debootstrap.sh[]
 -------------------------
 
+.schroot
+[source,shell]
+-------------------------
+include::schroot.sh[]
+-------------------------
+
+.ftparchive
+[source,shell]
+-------------------------
+include::ftparchive.sh[]
+-------------------------
+
+.devuan-sdk
+[source,shell]
+-------------
+include::sdk.sh[]
+-------------
+
+.zsh
+[source,shell]
+-------------
+include::zsh.sh[]
+-------------
 

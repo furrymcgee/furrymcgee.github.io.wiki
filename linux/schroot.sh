@@ -1,16 +1,18 @@
 #!/bin/bash
+cd /tmp
 TERM=linux schroot -- bash <<-'EOT'
-	chmod 777 /
 	update-alternatives --set editor /usr/bin/vim.tiny
 
 	wget -c http://deb.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
-	#dpkg -i devuan-keyring*
+	dpkg -i devuan-keyring*
 
 	cat > /etc/apt/sources.list <<-EOF
+		#deb ftp://localhost/debian ascii main
+		#deb-src ftp://localhost/debian ascii main
 		deb http://deb.devuan.org/merged ascii main
-		deb-src http://deb.devuan.org/merged ascii main
-		deb http://deb.devuan.org/merged testing main
-		deb-src http://deb.devuan.org/merged testing main
+		#deb-src http://deb.devuan.org/merged ascii main
+		#deb http://deb.devuan.org/merged testing main
+		#deb-src http://deb.devuan.org/merged testing main
 	EOF
 
 	cat > ~/.vimrc <<-'EOF'
@@ -20,24 +22,32 @@ TERM=linux schroot -- bash <<-'EOT'
 		set paste
 	EOF
 
-	apt-get update &&
-	apt-get purge --yes --allow-remove-essential sysvinit-core &&
-	apt-get install --yes runit-init || exit 1
+	apt-get update
+	: <<-'SKIP'
+		apt-get purge --yes --allow-remove-essential sysvinit-core &&
+		apt-get install --yes runit-init ||	
+		exit 1
+	SKIP
 
+		# --target-release=t \
+		# --option=APT::Default-Release=ascii
 	DEBIAN_FRONTEND=noninteractive \
 	xargs <<-EOF \
-	apt-get install --yes --target-release=ascii \
-			--option=APT::Default-Release=ascii
+	apt-get install --yes \
+		alsa-utils
 		apt-utils
 		binutils
+		btrfs-progs
 		busybox-static
 		ca-certificates
 		cgpt
 		console-common
 		curl
+		debhelper
 		debian-installer
 		debian-keyring
 		debootstrap
+		devuan-baseconf
 		devuan-keyring
 		dhcpcd5
 		dialog
@@ -47,6 +57,7 @@ TERM=linux schroot -- bash <<-'EOT'
 		fakeroot
 		fbterm
 		fuseiso
+		gcc-6
 		git
 		gnupg2
 		htop
@@ -58,10 +69,13 @@ TERM=linux schroot -- bash <<-'EOT'
 		locales
 		lynx
 		makedev
+		man-db
+		mlocate
 		ntp
 		parted
-		pinthread
+		rsync
 		schroot
+		screen
 		strace
 		tmux
 		u-boot-tools
@@ -70,5 +84,8 @@ TERM=linux schroot -- bash <<-'EOT'
 		vim-nox
 		vsftpd
 		wavemon
+		wget
+		zsh
 	EOF
 EOT
+cd -

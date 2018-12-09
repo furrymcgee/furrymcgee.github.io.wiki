@@ -97,8 +97,7 @@ view /usr/share/tasksel/descs/debian-tasks.desc
 
 Debian automated installation with dhcp and tftp.
 Dhcp bootfile option can be used for ipxe or a debian preseed config.
-There is a conflict when qemu and debian use dhcp filename option (bootfile?) for
-pxelinux.0 and preseed.cfg!
+There is a conflict when qemu and debian use dhcp filename option (bootfile?) for pxelinux.0 and preseed.cfg!
 The ipxe boot file may be loaded from tftp.
 It may require additional configuration in dnsmasq.conf.
 (dhcp-boot=pxelinux.0)
@@ -262,64 +261,33 @@ debmirror --verbose --progress --debug --keyring pubring.kbx .
 .Repository
 [source,shell]
 --------------
-mkdir -p dists/experimental/main/binary-amd64
-mkdir -p dists/experimental/main/source
-find $OLDPWD -maxdepth 1 -name "*gradle*deb" -type f -exec cp -a {} dists/experimental/main/binary-amd64 \;
-find $OLDPWD -maxdepth 1 -name "*gradle*xy" -type f -exec cp -a {} dists/experimental/main/source \;
-
-while read; do
-    cat > dists/experimental/main/$REPLY/Release <<-EOF
-    Archive: unstable
-    Origin: Debian
-    Label: Debian
-    Suite: experimental
-    Codename: experimental
-    Valid-Until: $(date --rfc-2822 --utc --date=@1600000000)
-    Architectures: amd64
-    Components: main
-    Description: Debian x.y Unstable - Not Released
-EOF
-done <<ARCH
-binary-amd64
-source
-ARCH
-
-dpkg-scanpackages dists/experimental/main/binary-amd64/ > \
-    dists/experimental/main/binary-amd64/Packages
-dpkg-scansources dists/experimental/main/source/ > \
-    dists/experimental/main/source/Sources
-
-> dists/experimental/Release apt-ftparchive release dists/experimental \
-    -o APT::FTPArchive::Release::Architectures="amd64 source" \
-    -o APT::FTPArchive::Release::Codename="experimental" \
-    -o APT::FTPArchive::Release::Components="main" \
-    -o APT::FTPArchive::Release::Description="Description: Experimental packages - not released use at your own risk." \
-    -o APT::FTPArchive::Release::Label="Debian" \
-    -o APT::FTPArchive::Release::Origin="Debian" \
-    -o APT::FTPArchive::Release::Suite="experimental" \
-
-exit
-
-# Sign files
-gpg --yes -abs -o dists/experimental/Release.gpg dists/experimental/Release
-gpg --clearsign -o dists/experimental/InRelease dists/experimental/Release
-
-# import signatures on client
-gpg --recv-key --keyserver localhost 0123456789ABCDEF
-gpg --list-sigs
-gpg --export 0123456789ABCDEF > /usr/share/keyrings/archive-keyring.gpg
-
-cat >> /etc/apt/sources.list <<APT
-deb [signed-by=/usr/share/keyrings/archive-keyring.gpg] ftp://localhost/debian experimental main
-deb-src [signed-by=/usr/share/keyrings/archive-keyring.gpg] ftp://localhost/debian experimental main
-
-#deb file:/var/www/html/packages/amd64/ /
-#deb-src file:/var/www/html/packages/amd64/ /
-
-#deb [signed-by=/usr/share/keyrings/archive-keyring.gpg] file:/srv/reprepro/debian /
-#deb-src [signed-by=/usr/share/keyrings/archive-keyring.gpg] file:/srv/reprepro/debian /
-APT
+include::ftparchive.sh[]
 --------------
+
+=== Netboot
+
+////
+*Comment* block
+
+Use: hide comments
+#apt source di-netboot-assistant
+#di-netboot-assistant install --arch=amd64 stable
+# tools/make_disc_trees.pl:       $error = system("$basedir/tools/start_new_disc $basedir $mirror $tdir $codename \"$archlist\" $disknum");
+#mkdir -p /srv/mirror/tmp/buster/CD1/dists/buster/main/{binary-amd64,source}/
+# cd /srv/mirror/tmp/buster/CD1
+#wget -O- http://ftp.debian.org/debian/dists/experimental/main/installer-i386/current/images/netboot/netboot.tar.gz | tee netboot.tar.gz| tar xzf -
+#tar xf netboot.tar.gz
+#mv debian-installer cd-work
+#mkdir -p /srv/mirror/{doc,tmp/{apt,buster/CD1}} cd-work/buster/{CD1,syslinux}/doc/FAQ
+#touch cd-work/buster/{DATE,CD1/doc/FAQ/html} 
+////
+
+
+.debiancd
+[source,sh]
+------
+include::debiancd.sh[]
+------
 
 == Ultimate debian database
 

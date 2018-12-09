@@ -7,8 +7,8 @@ TERM=linux schroot -- bash -e -l -i -x -o vi <<-"EOT"
 	cat > /etc/apt/sources.list <<-EOF
 		deb http://deb.devuan.org/merged ascii main
 		deb-src http://deb.devuan.org/merged ascii main
-		#deb http://deb.devuan.org/merged beowulf main
-		#deb-src http://deb.devuan.org/merged beowulf main
+		deb http://deb.devuan.org/merged beowulf main
+		deb-src http://deb.devuan.org/merged beowulf main
 		#deb http://deb.devuan.org/merged ceres main
 		#deb-src http://deb.devuan.org/merged ceres main
 	EOF
@@ -17,7 +17,7 @@ TERM=linux schroot -- bash -e -l -i -x -o vi <<-"EOT"
 	apt install --yes supermin kvmtool
 	DEBIAN_FRONTEND=noninteractive apt install --option='APT::Get::Download-Only=false' --quiet --assume-yes bash man mount busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc
 	
-	bash <<-'BASH'
+	bash -ex <<-'BASH'
 		supermin --verbose --prepare --use-installed -o supermin.d busybox mount bash udhcpc strace samba file bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient
 		cat > init <<EOF
 		#!/bin/bash
@@ -53,6 +53,7 @@ TERM=linux schroot -- bash -e -l -i -x -o vi <<-"EOT"
 			guest account = nobody
 			guest only = yes
 		SMB
+
 		/etc/init.d/samba start
 		echo Welcome to supermin!
 		exec bash -i -l -o vi

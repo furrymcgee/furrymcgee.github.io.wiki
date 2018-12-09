@@ -430,3 +430,16 @@ qemu-system-s390x \
 	-kernel generic/kernel.debian \
 	-initrd generic/initrd.debian
 ----
+
+.tftp
+[source,shell]
+-------------
+
+qemu-system-x86_64 --enable-kvm --nographic -cpu host -m 1000 \
+	-net nic,model=rtl8139 -net user,tftp=$PWD,bootfile=tftp://10.0.2.2/preseed.cfg \
+	-cdrom /tmp/tmp.*/srv/mirror/debian-cd-test/debian-9.0-amd64-CD-1.iso \
+	-kernel /tmp/tmp.*/srv/mirror/tmp/sid/CD1/install.amd/vmlinuz \
+	-initrd /tmp/tmp.*/srv/mirror/tmp/sid/CD1/install.amd/initrd.gz \
+	-append 'console=ttyS0 auto=true priority=critical url=tftp://10.0.2.2/example-preseed.txt' \
+
+-------------

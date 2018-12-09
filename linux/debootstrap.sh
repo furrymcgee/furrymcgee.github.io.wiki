@@ -3,16 +3,16 @@
 # TODO: Build a iso and include dpkg-dev
 
 cd $(mktemp -d)
-chmod 777 .
 
 apt-get install --yes debootstrap schroot
 
-wget --continue --no-check-certificate --output-document ../devuan_ascii_2.0.0_amd64_cd-1.iso \
+wget --continue --no-check-certificate --output-document /tmp/devuan_ascii_2.0.0_amd64_cd-1.iso \
 	ftp://mirror.leaseweb.com/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 
-mount ../devuan*cd-1.iso .
+mount /tmp/devuan*cd-1.iso .
 
 cd $(mktemp -d)
+chmod 755 .
 cat > /etc/schroot/chroot.d/schroot.conf <<-EOF
 	# schroot chroot definitions.
 	# See schroot.conf(5) for complete documentation of the file format.
@@ -35,35 +35,22 @@ bash -ex <<-BASH
 			EXCLUDE
 		) \
 		--include=$( paste -s -d, <<-'INCLUDE'
-				alsa-utils
 				apt-utils
 				bsdutils
-				btrfs-tools
 				bzip2
-				debhelper
-				devuan-baseconf
-				devuan-keyring
-				dpkg-dev
 				file
-				gcc-6
 				libc6
 				less
 				locales
-				man-db
 				mawk
-				mlocate
 				nano
 				openssh-client
 				openssh-server
-				rsync
-				screen
 				sudo
 				vim
-				wget
 				wireless-tools
 				wpasupplicant
 				xz-utils
-				zsh
 			INCLUDE
 		) \
 			testing . file://$OLDPWD \
@@ -75,4 +62,4 @@ BASH
 
 umount $OLDPWD
 rmdir $OLDPWD
-
+cd ..

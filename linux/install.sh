@@ -1,14 +1,14 @@
 #!/bin/bash
-# DEBIAN_FRONTEND=noninteractive apt install --yes --no-install-recommends qemu kvmtool bridge-utils util-linux mount btrfs-progs
+DEBIAN_FRONTEND=noninteractive apt install --yes --no-install-recommends qemu kvmtool bridge-utils util-linux mount btrfs-progs qemu-utils at
 
 shopt -s nullglob
 
 cd $(mktemp -d) && cd ..
 
 # openSUSE or Devuan
-wget --continue --no-check-certificate \
-	https://mirror.leaseweb.com/devuan/devuan_ascii/virtual/devuan_ascii_2.0.0_amd64_qemu.qcow2.xz
-#	http://download.opensuse.org/distribution/openSUSE-current/jeos/openSUSE-Leap-15.0-JeOS.x86_64-15.0.1-kvm-and-xen-Snapshot20.99.qcow2 
+: wget --continue --no-check-certificate \
+	http://download.opensuse.org/distribution/openSUSE-current/jeos/openSUSE-Leap-15.0-JeOS.x86_64-15.0.1-kvm-and-xen-Snapshot20.99.qcow2 
+	# https://mirror.leaseweb.com/devuan/devuan_ascii/virtual/devuan_ascii_2.0.0_amd64_qemu.qcow2.xz
 	# http://download.opensuse.org/tumbleweed/iso/openSUSE-Tumbleweed-KDE-Live-x86_64-Snapshot20181112-Media.iso || true
 
 [ openSUSE*iso ] && {
@@ -43,7 +43,7 @@ losetup --find --show --partscan rootfs.img | \
 			losetup -d $REPLY
 	done
 
-at -M NOW+1min <<-'EOF'
+at NOW+1min <<-'EOF'
 	sysctl net.ipv4.ip_forward=1
 	ifconfig tap0 0
 	brctl addif br0 tap0 eth0
