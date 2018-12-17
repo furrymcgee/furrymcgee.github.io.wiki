@@ -10,9 +10,9 @@ The Java package and dependency management tool Maven uses a XML based Project O
 - https://en.wikipedia.org/wiki/XQuery#XQuery_and_XSLT_compared
 - http://www.w3.org/TR/xqupdate/
 
-.Xqilla
+.xqilla
 [source,shell]
 ---------------------------------------------
-include::../java/maven.sh[]
+include::../development/maven.sh[]
 ---------------------------------------------
 
