@@ -3,21 +3,24 @@
 
 # install tools
 cat > /etc/apt/sources.list <<-EOF
-	#deb http://deb.devuan.org/merged ascii main
-	#deb-src http://deb.devuan.org/merged ascii main
 	deb http://deb.devuan.org/merged testing main
 	deb-src http://deb.devuan.org/merged testing main
+	#deb http://deb.devuan.org/devuan sid main
+	#deb-src http://deb.devuan.org/devuan sid main
 EOF
 : cat > /etc/apt/apt.conf.d/default-release <<-EOF
-	APT::Default-Release "ascii";
+	APT::Default-Release "testing";
 EOF
 
 apt-get update
 apt-get install --yes dpkg-dev fuseiso
+: apt-get install --yes --allow-downgrades fdisk/testing mount/testing sysvinit-utils/testing util-linux/testing bsdutils/testing libblkid1/testing libfdisk1/testing libmount1/testing libsmartcols1/testing libuuid1/testing
+
 
 # download release
-: wget --continue --no-check-certificate --directory-prefix=.. \
+wget --continue --no-check-certificate --directory-prefix=/tmp \
 	ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso \
+	#https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso
 
 # apt-get download required packages
 
@@ -25,15 +28,15 @@ apt-get install --yes dpkg-dev fuseiso
 mkdir work debian{,/doc,/pool} &&
 touch debian/doc/README 
 
-fuseiso -p /tmp/devuan*cd-1.iso iso
-mount overlay debian/pool \
+: fuseiso -p /tmp/de*.iso iso
+: mount overlay debian/pool \
 	-t overlay \
 	-o lowerdir=iso/debian/pool \
 	-o upperdir=debian/pool \
 	-o workdir=work
 
 cd debian || exit 1
-bash -ex <<-'EOF'
+bash -e <<-'EOF'
 	# read packages with filename
 	< /var/lib/apt/lists/deb.devuan.org_merged_dists_testing_main_binary-amd64_Packages \
 	grep ^Package\\\|^Priority\\\|^Filename |
@@ -123,7 +126,7 @@ bash -ex <<-'EOF'
 	#cat && exit 1
 
 	mkdir -p pool/main/d
-	bash -ex <<-'BASH'
+	bash -e <<-'BASH'
 		cd pool/main/d
 		xargs apt-get source --download-only <<-XARGS
 			debian-installer
@@ -132,12 +135,11 @@ bash -ex <<-'EOF'
 			devuan-baseconf
 			devuan-keyring
 		XARGS
-
-		wget --continue \
-			http://deb.devuan.org/devuan/pool/main/d/debian-installer/debian-installer_20180717+devuan1{.dsc,.tar.gz,_amd64.deb}
 	BASH
 
 	# download debian installer in debian/dists
+	: wget --continue \
+		http://deb.devuan.org/devuan/pool/main/d/debian-installer/debian-installer_20180717+devuan1{.dsc,.tar.gz,_amd64.deb}
 	: xargs -L1 wget -c -r -l6 -nv -nc -np -nH --cut-dirs=3 -P \
 		debian/dists/ascii <<-DI
 		http://deb.devuan.org/devuan/dists/ascii/main/debian-installer/binary-amd64/
@@ -147,23 +149,23 @@ EOF
 
 # cleanup
 cd -
-umount debian/pool
-umount iso
+: umount debian/pool
+: umount iso
 
 # scan packages
-fuseiso -p /tmp/devuan*cd-1.iso iso
-mount overlay debian/pool \
+: fuseiso -p /tmp/de*.iso iso
+: mount overlay debian/pool \
 	-t overlay \
 	-o lowerdir=iso/debian/pool \
 	-o upperdir=debian/pool \
 	-o workdir=work
 bash -ex <<-'SCAN'
 	while read; do
-		mkdir -p debian/dists/ascii/main/$REPLY
-		tee debian/dists/ascii/main/$REPLY/Release <<-EOF
+		mkdir -p debian/dists/testing/main/$REPLY
+		tee debian/dists/testing/main/$REPLY/Release <<-EOF
 			Archive: testing
 			Origin: Devuan
-			Label: ascii
+			Label: testing
 			Version: 2.0.0
 			Component: main
 			Architecture: amd64
@@ -174,34 +176,34 @@ bash -ex <<-'SCAN'
 	WHILE
 
 	dpkg-scanpackages debian/pool |
-	tee debian/dists/ascii/main/binary-amd64/Packages | 
+	tee debian/dists/testing/main/binary-amd64/Packages | 
 	tee >(
-		xz -z > debian/dists/ascii/main/binary-amd64/Packages.xz
+		xz -z > debian/dists/testing/main/binary-amd64/Packages.xz
 	) | grep ^Package: | sort
 
 	dpkg-scansources debian/pool |
-	tee debian/dists/ascii/main/source/Sources | 
+	tee debian/dists/testing/main/source/Sources | 
 	tee >(
 		xz -z > \
-			debian/dists/ascii/main/source/Sources.xz
+			debian/dists/testing/main/source/Sources.xz
 	)
 
-	apt-ftparchive release debian/dists/ascii \
+	apt-ftparchive release debian/dists/testing \
 		-o APT::FTPArchive::Release::Origin="Debian" \
 		-o APT::FTPArchive::Release::Label="Debian" \
 		-o APT::FTPArchive::Release::Suite="testing" \
-		-o APT::FTPArchive::Release::Codename="ascii" \
+		-o APT::FTPArchive::Release::Codename="testing" \
 		-o APT::FTPArchive::Release::Valid-Until="$(date --rfc-2822 --utc --date=@1600000000)" \
 		-o APT::FTPArchive::Release::Architectures="amd64 source" \
 		-o APT::FTPArchive::Release::Components="main" \
 		-o APT::FTPArchive::Release::Description="Description: Experimental packages - not released use at your own risk." \
 	| tee \
-		debian/dists/ascii/Release
+		debian/dists/testing/Release
 	
 SCAN
 
-umount debian/pool
-umount iso
+: umount debian/pool
+: umount iso
 pwd
 
 : <<-'GPG'

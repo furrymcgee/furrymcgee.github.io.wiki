@@ -1,18 +1,17 @@
 #!/bin/bash
-cd /tmp
-TERM=linux schroot -- bash <<-'EOT'
+wget -P /tmp -c http://deb.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
+TERM=linux schroot --directory=/root -- bash <<-'EOT'
 	update-alternatives --set editor /usr/bin/vim.tiny
 
-	wget -c http://deb.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
-	dpkg -i devuan-keyring*
+	dpkg -i /tmp/devuan-keyring*
 
 	cat > /etc/apt/sources.list <<-EOF
-		#deb ftp://localhost/debian ascii main
-		#deb-src ftp://localhost/debian ascii main
-		deb http://deb.devuan.org/merged ascii main
+		deb ftp://localhost/debian ascii main
+		deb-src ftp://localhost/debian ascii main
+		#deb http://deb.devuan.org/merged ascii main
 		#deb-src http://deb.devuan.org/merged ascii main
-		#deb http://deb.devuan.org/merged testing main
-		#deb-src http://deb.devuan.org/merged testing main
+		deb http://deb.devuan.org/merged testing main
+		deb-src http://deb.devuan.org/merged testing main
 	EOF
 
 	cat > ~/.vimrc <<-'EOF'
@@ -88,4 +87,3 @@ TERM=linux schroot -- bash <<-'EOT'
 		zsh
 	EOF
 EOT
-cd -

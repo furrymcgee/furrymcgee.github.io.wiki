@@ -4,12 +4,13 @@
 
 cd $(mktemp -d)
 
-apt-get install --yes debootstrap schroot
+apt-get install --yes debootstrap schroot fuseiso
 
-wget --continue --no-check-certificate --output-document /tmp/devuan_ascii_2.0.0_amd64_cd-1.iso \
+wget --continue --no-check-certificate --directory-prefix=/tmp \
 	ftp://mirror.leaseweb.com/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
+	# https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso
 
-mount /tmp/devuan*cd-1.iso .
+fuseiso /tmp/de*.iso .
 
 cd $(mktemp -d)
 chmod 755 .
@@ -25,7 +26,7 @@ cat > /etc/schroot/chroot.d/schroot.conf <<-EOF
 	#union-type=overlay
 EOF
 
-bash -ex <<-BASH
+bash -e <<-BASH
 	debootstrap \
 		--no-check-gpg \
 		--exclude=$( paste -s -d, <<-'EXCLUDE'
@@ -53,7 +54,8 @@ bash -ex <<-BASH
 				xz-utils
 			INCLUDE
 		) \
-			testing . file://$OLDPWD \
+			testing . file://$OLDPWD 
+			#testing . http://deb.devuan.org/merged
 
 	cp -a /lib/modules lib/
 	cp -a /boot/vmlinuz-*-amd64 boot/
@@ -62,4 +64,3 @@ BASH
 
 umount $OLDPWD
 rmdir $OLDPWD
-cd ..

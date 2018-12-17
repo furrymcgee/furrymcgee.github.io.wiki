@@ -1,41 +1,69 @@
 == Devuan
 
-Devuan is a GNU/Linux operating system mirroring the Debian distribution with no systemd and dbus requirements.
+Devuan is a GNU/Linux operating system and fork of the Debian distribution. It is best choice for developers because it does not require complexity of systemd and dbus components.
 
-The debootstrap script creates a new root filesystem.
+- https://devuan.org/
 
-- https://git.devuan.org/devuan/devuan-sdk
+=== CD Image
+
+The listed scripts create a new root filesystem with debootstrap program. It does not use variables only file descriptors and pipes. File descriptors connect the top level script with the lower level schroot/bash shells. The generated files are available in the cdimage directory.
+
+- ftp://lippydanger.jumpingcrab.com/cdimage/
 
 .devuan
 [source,shell]
 -------------
-sudo bash -ex <<-'SUDO' | tee log
+sudo script --command="\
+bash -e <<-'SDK' | tee log
 	bash -e 2>&1 <<-'EOF'
 		cat -<<-'ENV' |
-			export TMPDIR=/tmp
+			export TMPDIR=/mnt/disk/tmp
 		ENV
 		cat - debootstrap.sh |
 		cat - schroot.sh |
 		exec bash -ex
 	EOF
 
-	bash -ex 2>&1 <<-'EOF'
+	bash -e 2>&1 <<-'EOF'
 		exec 3<packages
 		exec 4<ftparchive.sh
-		cd $(
-			schroot --config | 
-			grep ^directory= |
-			cut -d= -f2
-		) || exit 1
-		<&4 exec schroot -- bash -ex
+		<&4 exec schroot --directory=/root -- bash -ex
 	EOF
 
-	bash -ex 2>&1 <<-'EOF'
-		exec 5<sdk.sh
-		exec 6<zsh.sh
-		<&5 bash -ex <(cat <&6)
+	bash -e 2>&1 <<-'EOF'
+		exec 5<zsh.sh
+		exec 6<sdk.sh
+		exec 7<0001*patch
+
+		<<<cd\ /tmp \
+		cat - <(cat <&5) |
+		cat - <(cat <<-'GIT'
+			cd /root
+			cat > /etc/apt/sources.list <<-'APT'
+				deb [trusted=yes] ftp://localhost/debian testing main 
+				deb http://deb.devuan.org/merged testing main
+				deb-src http://deb.devuan.org/merged testing main
+			APT
+			apt-get update
+			cat > .gitconfig <<-'USER'
+				[user]
+					name = root
+					email = root@localhost
+			USER
+
+			[[ -d devuan-sdk ]] ||
+			git clone https://git.devuan.org/devuan/devuan-sdk 
+
+			cd devuan-sdk || exit 1
+			git reset --hard 2b9287a
+			git am <&7
+		GIT
+		) |
+		cat - <(cat <&6) |
+		exec zsh -ef
 	EOF
-SUDO
+SDK
+"
 -------------
 
 .debootstrap
@@ -56,15 +84,15 @@ include::schroot.sh[]
 include::ftparchive.sh[]
 -------------------------
 
-.devuan-sdk
-[source,shell]
--------------
-include::sdk.sh[]
--------------
-
 .zsh
 [source,shell]
 -------------
 include::zsh.sh[]
+-------------
+
+.devuan-sdk
+[source,shell]
+-------------
+include::sdk.sh[]
 -------------
 

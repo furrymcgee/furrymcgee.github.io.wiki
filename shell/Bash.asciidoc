@@ -132,6 +132,11 @@ Educational example of file descriptor and process substitution
 )
 ----
 
+This example insert commands into a build environment with file descriptors.
+
+- link:Devuan.html[Devuan]
+
+
 Coreutils
 ---------
 

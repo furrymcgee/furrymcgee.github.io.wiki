@@ -26,6 +26,7 @@ debian-keyring
 debootstrap
 device-tree-compiler
 devuan-keyring
+devuan-baseconf
 dh-autoreconf
 dh-strip-nondeterminism
 dhcpcd5
@@ -252,6 +253,7 @@ ssl-cert
 strace
 syslinux-common
 sysvinit
+sysvinit-core
 task-web-server
 tasksel-data
 tmux
