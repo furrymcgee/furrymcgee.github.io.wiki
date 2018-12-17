@@ -366,7 +366,7 @@ brctl addif br0 tap0 eth0
 .supermin
 [source,sh]
 -----------
-include::../linux/appliance.sh[]
+include::../development/appliance.sh[]
 -----------
 
 .btrfs
