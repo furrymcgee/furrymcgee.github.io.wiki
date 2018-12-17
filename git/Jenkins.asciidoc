@@ -1,0 +1,14 @@
+:http: .
+== Jenkins
+
+Jenkins is a build and continious integration tool.
+The build server can be combined with Maven for Java and Samba tools.
+
+link:{http}/Java.html[Java]
+link:{http}/Samba.html[Samba]
+
+.appliance
+[source,shell]
+---------------------------------------------
+include::../development/appliance.sh[]
+---------------------------------------------

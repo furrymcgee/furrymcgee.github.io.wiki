@@ -6,7 +6,7 @@
 |Operating Systems and Virtualization
 |link:{http}/SQLite.html[SQLite], link:{http}/Samba.html[Samba]
 |Databases and Filesystems
-|link:{http}/Make.html[Make], link:{http}/Git.html[Git]
+|link:{http}/Jenkins.html[Jenkins], link:{http}/Make.html[Make], link:{http}/Git.html[Git]
 |Development and Operation
 |link:{http}/Cpp.html[Cpp], link:{http}/Java.html[Java]
 |High Level Programming Languages

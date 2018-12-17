@@ -9,8 +9,8 @@ Samba server with debootstrap and KVM
 
 link:{http}/Devuan.html[Devuan SAMBA server]
 
-.Devuan
+.Samba
 [source,shell]
 ---------------------------------------------
-include::appliance.sh[]
+include::../development/appliance.sh[]
 ---------------------------------------------
