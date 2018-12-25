@@ -7,7 +7,7 @@
 |link:{http}/SQLite.html[SQLite], link:{http}/Samba.html[Samba]
 |Databases and Filesystems
 |link:{http}/Jenkins.html[Jenkins], link:{http}/Make.html[Make], link:{http}/Git.html[Git]
-|Development and Operation
+|Development and Integration
 |link:{http}/Cpp.html[Cpp], link:{http}/Java.html[Java]
 |High Level Programming Languages
 |link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
