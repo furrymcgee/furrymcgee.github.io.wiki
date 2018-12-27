@@ -75,7 +75,7 @@ include::debootstrap.sh[]
 .schroot
 [source,shell]
 -------------------------
-include::schroot.sh[]
+include::../development/schroot.sh[]
 -------------------------
 
 .ftparchive

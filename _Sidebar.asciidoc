@@ -3,7 +3,7 @@
 [cols="2,7a"]
 |===
 |link:{http}/Debian.html[Debian], link:{http}/Devuan.html[Devuan], link:{http}/SUSE.html[SUSE], link:{http}/QEMU.html[QEMU]
-|Operating Systems and Virtualization
+|Distribution and Virtualization
 |link:{http}/SQLite.html[SQLite], link:{http}/Samba.html[Samba]
 |Databases and Filesystems
 |link:{http}/Jenkins.html[Jenkins], link:{http}/Make.html[Make], link:{http}/Git.html[Git]
