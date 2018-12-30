@@ -4,6 +4,7 @@ hostname samba
 # users and groups
 touch /etc/shadow
 groupadd --gid=0 root
+groupadd adm
 useradd --gid=0 --uid=0 --home-dir=/root --shell=/bin/bash root
 useradd nobody
 useradd jenkins --create-home

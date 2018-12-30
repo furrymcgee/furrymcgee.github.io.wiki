@@ -23,7 +23,7 @@ sudo -C5 4<&0 bash -ex <<-'EOF' &> >(tee log)
 	3< <(
 		cat development/jenkins.sh -<<-'INIT'
 			echo Welcome to supermin!
-			exec init
+			exec busybox init
 		INIT
 	) \
 	schroot --directory=/root -- bash -ex
