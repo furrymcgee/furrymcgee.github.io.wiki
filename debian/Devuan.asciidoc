@@ -1,0 +1,40 @@
+== Devuan
+
+Devuan is a GNU/Linux operating system and fork of the Debian distribution. It is best choice for developers because it does not require systemd and dbus.
+
+- https://devuan.org/
+- https://devuan.org/os/etc/apt/sources.list
+
+=== CD Image
+
+The listed scripts create a new root filesystem with debootstrap program. It does not use variables only file descriptors and pipes. File descriptors connect the top level script with the lower level schroot/bash shells. The generated files are available in the cdimage directory.
+
+- ftp://lippydanger.jumpingcrab.com/cdimage/
+- http://lippydanger.jumpingcrab.com/cdimage/typescript
+
+.cdimage
+[source,shell]
+-------------
+a2enmod cgid
+service apache2 start
+service vsftpd start
+-------------
+
+.devuan
+[source,shell]
+-------------
+include::cdimage.sh[]
+-------------
+
+.debootstrap
+[source,shell]
+-------------------------
+include::debootstrap.sh[]
+-------------------------
+
+.ftparchive
+[source,shell]
+-------------------------
+include::ftparchive.sh[]
+-------------------------
+

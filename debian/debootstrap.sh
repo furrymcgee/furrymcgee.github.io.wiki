@@ -1,19 +1,21 @@
 #!/bin/bash
 # Devuan debootstrap and schroot
-# TODO: Build a iso and include dpkg-dev
 
 cd $(mktemp -d)
 
 apt-get install --yes debootstrap schroot fuseiso
 
-wget --continue --no-check-certificate --directory-prefix=/tmp \
+wget --continue --no-check-certificate --directory-prefix=.. \
 	ftp://mirror.leaseweb.com/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso
 
-fuseiso /tmp/de*.iso .
+fuseiso ../de*.iso .
 
 cd $(mktemp -d)
 chmod 755 .
+sed -i /etc/schroot/default/fstab \
+	-e /home\\\|tmp/s%^/%#/%
+
 cat > /etc/schroot/chroot.d/schroot.conf <<-EOF
 	# schroot chroot definitions.
 	# See schroot.conf(5) for complete documentation of the file format.
@@ -24,6 +26,7 @@ cat > /etc/schroot/chroot.d/schroot.conf <<-EOF
 	preserve-environment=false
 	groups=sudo
 	#union-type=overlay
+	setup.fstab=default/fstab
 EOF
 
 bash -e <<-BASH
@@ -37,6 +40,7 @@ bash -e <<-BASH
 		) \
 		--include=$( paste -s -d, <<-'INCLUDE'
 				apt-utils
+				apt-transport-https
 				bsdutils
 				bzip2
 				file
@@ -60,6 +64,7 @@ bash -e <<-BASH
 	cp -a /lib/modules lib/
 	cp -a /boot/vmlinuz-*-amd64 boot/
 	# debootstrap --keyring=/usr/share/keyrings/archive-keyring.gpg --no-check-gpg sid . file:///var/cache/apt/debian
+	cp -av ../de*iso tmp
 BASH
 
 umount $OLDPWD

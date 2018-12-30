@@ -13,6 +13,6 @@ The Java package and dependency management tool Maven uses a XML based Project O
 .xqilla
 [source,shell]
 ---------------------------------------------
-include::../development/maven.sh[]
+include::../tools/maven.sh[]
 ---------------------------------------------
 

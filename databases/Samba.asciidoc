@@ -12,5 +12,5 @@ link:{http}/Devuan.html[Devuan SAMBA server]
 .Samba
 [source,shell]
 ---------------------------------------------
-include::../development/appliance.sh[]
+include::../tools/busybox.sh[]
 ---------------------------------------------

@@ -8,6 +8,6 @@ Maven is the java package and dependency management tool. Java repositories can 
 .Maven
 [source,shell]
 ---------------------------------------------
-include::../development/maven.sh[]
+include::../tools/maven.sh[]
 ---------------------------------------------
 

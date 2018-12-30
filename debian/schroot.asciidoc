@@ -1,0 +1,48 @@
+== Install root file system
+
+=== Create cd image
+
+.cdimage
+[source,shell]
+--------------
+sudo script -c bash\ \-x\ cdimage.sh
+12<typescript \
+11<timingfile \
+10<<-'EOF' \
+schroot -d/srv/ftp
+	mkdir cdimage
+	cat > cdimage/typescript <&12
+	cat > cdimage/timingfile <&11
+	chown www-data cdimage{,/{typescript,timingfile}}
+EOF
+--------------
+
+.proxy
+[source,shell]
+-------------
+# apache proxy
+cat > /etc/apache2/conf-available/shellinabox.conf <<-'EOF'
+	<Location /scriptreplay>
+		ProxyPass http://localhost:8001/cgi-bin
+	</Location>
+EOF
+a2enconf shellinabox
+-------------
+
+.make
+[source,shell]
+-------------
+include::../Makefile[]
+-------------
+
+.cdimage
+[source,shell]
+-------------
+include:debian/cdimage.sh[]
+-------------
+
+.jenkins
+[source,shell]
+-------------
+include:debian/jenkins.sh[]
+-------------

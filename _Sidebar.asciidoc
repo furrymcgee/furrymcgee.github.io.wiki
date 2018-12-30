@@ -1,17 +1,20 @@
 :http: .
 
-[cols="2,7a"]
+.Content
+[cols="3,5a"]
 |===
-|link:{http}/Debian.html[Debian], link:{http}/Devuan.html[Devuan], link:{http}/SUSE.html[SUSE], link:{http}/QEMU.html[QEMU]
-|Distribution and Virtualization
-|link:{http}/SQLite.html[SQLite], link:{http}/Samba.html[Samba]
-|Databases and Filesystems
-|link:{http}/Jenkins.html[Jenkins], link:{http}/Make.html[Make], link:{http}/Git.html[Git]
-|Development and Integration
-|link:{http}/Cpp.html[Cpp], link:{http}/Java.html[Java]
-|High Level Programming Languages
-|link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
 |Command Interpreter
-|link:{http}/AsciiDoc.html[AsciiDoc], link:{http}/XML.html[XML], link:{http}/Make.html[PDF]
+|link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
+|High Level Programming Languages
+|link:{http}/Cpp.html[C++], link:{http}/Java.html[Java]
 |Markup Languages and Text Processors
+|link:{http}/AsciiDoc.html[AsciiDoc], link:{http}/XML.html[XML], link:{http}/Make.html[PDF]
+|Databases and Filesystems
+|link:{http}/SQLite.html[SQLite], link:{http}/Samba.html[Samba]
+|Operating Systems and Virtualization
+|link:{http}/Debian.html[Debian], link:{http}/Devuan.html[Devuan], link:{http}/SUSE.html[openSUSE], link:{http}/QEMU.html[QEMU]
+|Software Development Tools
+|link:{http}/Make.html[Make], link:{http}/Git.html[Git]
+|Build Demos
+|link:{http}/cgi-bin/cdimage[CD Image], link:{http}/cgi-bin/jenkins[Jenkins]
 |===

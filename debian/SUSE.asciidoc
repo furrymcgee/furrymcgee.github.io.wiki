@@ -9,12 +9,6 @@ Packages of SUSE and Red Hat distributions use RPM format.
 - https://rpm-packaging-guide.github.io/#prerequisites
 - https://docs.fedoraproject.org/en-US/quick-docs/creating-rpm-packages/index.html
 
-.install
-[source,shell]
--------------------------
-include::install.sh[]
--------------------------
-
 .zypper
 [source,shell]
 ------

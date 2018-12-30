@@ -69,10 +69,11 @@ Two dd processes can be connected with a pipe and fifo.
 
 In the next example two dd process connected with each other.
 It is a quite useless but working example in the shell.
+The commands are included in a here document as standard input of bash.
 [source,sh]
 ----
 bash <<-'EOF'
-	mkfifo
+	mkfifo fifo
 	<fifo dd | dd >fifo
 EOF
 ----
@@ -83,7 +84,7 @@ One process listens on localhost:12345 and sends data to webserver:80.
 The other process receives data from the webserver.
 
 
-Besides pipe and fifo there are other ways to connect output with input filedescriptors. Bash coproc can replace fifo and in yash shell there is operator >>| for pipeline redirection. Another shell can be invoked from bash with input from a here document.
+Besides fifo there are other ways to connect output with input filedescriptors. Bash coproc can replace fifo and in yash shell there is operator >>| for pipeline redirection. Another shell can be invoked from bash with input from a here document.
 [source,sh]
 --------
 yash <<-'EOF'
@@ -92,24 +93,37 @@ yash <<-'EOF'
 EOF
 --------
 
+Here documents
+--------------
+
+Here documents can create file descriptors in a script.
+
+[source,sh]
+-----------
+0<<-'BASH' \
+3<<-'CAT' \
+4<<-'TEXT' \
+bash
+	bash -s <&3 4
+BASH
+	exec <&$1
+	cat
+CAT
+	text	
+TEXT
+-----------
+
+This chapter is about Bash only features.
+
 Process substitution
 --------------------
-In Bash redirection can be used together with process substitution.
-Some examples that uses file descriptor and process substitution.
-Example: File descriptor and process substitution
+
+Process substitution is a convenient feature in bash.
+The previous example with process substitution.
 [source,sh]
 --------
-( { exec 0>&-  3< <(seq 6) 4>&1- ; } ; {  0>&3- pv -qL 2 >&4- ; } ; exec >&3-  ; ls /proc/$BASHPID/fd >&4-  )
+bash <(echo cat) <<<text
 --------
-
-File descriptors are closed in sudo by default.
-This can be changed with sudo --close-from=64 after
-modifying /etc/sudoers configuration.
-./etc/sudoers.d/override
-[source,txt]
------------
-Defaults closefrom_override
------------
 
 Some examples with file descriptor and process substitution.
 Educational example of file descriptor and process substitution
@@ -132,112 +146,12 @@ Educational example of file descriptor and process substitution
 )
 ----
 
-This example insert commands into a build environment with file descriptors.
+There are examples to insert commands into a build environment with file descriptors.
 
 - link:Devuan.html[Devuan]
 
 
-Coreutils
----------
-
-[quote,Debian]
-__
- This package contains the basic file, shell and text manipulation
- utilities which are expected to exist on every operating system.
-__
-
-Many commands in coreutils are a tools for text processing.  All together they
-are like the SQL of shell programming. The join command is one of the most
-important commands in SQL and coreutils. There is no self join in coreutils.
-In coreutils the joined columns is moved to the left. Empty values are equal!
-
-.join
-[source,sh]
------------
-# Column with two rows
-seq 2
-
-# Additional column with two rows
-seq 2 | nl
-
-# Inner join with three rows
-seq 2 | nl | join - <(seq 3)
-
-# Outer join with three rows
-seq 2 | nl | join - <(seq 3) -a2
-
-# Cross join with the empty columns
-seq 2 | nl | join - <(seq 3) -j3
-
-# Additional column with a cross join of a single row
-seq 2 | nl | join - <(seq 1) -j3
------------
-
-A additonal key column can be added before ordering with the join program.
-.join
-[source,sh]
-------
-seq 6 | sed s/^/\\\\x4/ | xargs -0 printf %b | nl \
-	| tee \
-		>(head -n4 | join -j3 <(seq 1) -) \
-			> \
-		>(tail -n4 | join -j3 <(seq 2 2) -) \
-	| sort -k2 | join -11 -22 <(seq 3 4) -
------
-
-The join command moves the key column to the left. There is no easy way to
-reorder columns with coreutils. With cut the order remains in the same order
-that is read. This is where awk becomes a useful tool.
-- https://lists.gnu.org/archive/html/bug-coreutils/2012-12/msg00117.html
-
-This example from IRC:
-Nov 12 14:08 < sruli> i have 2 columns with numbers, i need to replace the
-numbers in column 2 with a "0" where column 1 != "0" how do i go about that
-[source,sh]
-------
-bash <<-'EOF'
-	paste <(
-		echo $'a\n0\nb\n0\nc'
-	) <(
-		seq -5 -1
-	) | awk '{if($1) print $1,0; else print $1,$2} '
-EOF
-------
-
-The same example with grep and coreutils to sort the stdout of subprocesses.
-[source,sh]
-------
-bash <<-'EOF'
-	join <(
-		join <(
-			paste <(
-				echo $'a\n0\nb\n0\nc'
-			) <(
-				seq -5 -1
-			) | nl | sort -k2
-			) <(
-				seq 0 0 | nl
-			) -j2 -a1 | sort -k4
-		) <(
-			seq 0 1
-		) -e0 -21 -14 -a1 | sort -k3 | nl -nln | tee >(
-			grep -P \\t0 | cut -d\  -f1- | join - <(
-				seq 0 0
-			) -j3 -a1 | cut -d\  -f1-3
-		) > >(
-			grep -P \\t1 | cut -d\  -f1- | join - <(
-				seq 0 0
-			) -j3 -a1 | cut -d\  -f1,2,5
-		) | sort -k2 | cut -d\  -f1,3
-EOF
-------
-
 == Coprocess
-
-A problem with bash and coreutils is how to do a self join with data from
-standard input. This requires a coproc.  As mentioned earlier coproc is a
-method for pipeline redirection. This is not required by the Posix standard. A
-coproc can join two streams. 
 
 In Bash coproc returns a pair file descriptors for input and output
 Similar to named pipes coproc command can be used to redirect data streams.
@@ -294,16 +208,10 @@ bash -e <<-'EOF'
 EOF
 ------
 
-A second coproc is necessary to join two streams.
-At some point the input must be closed before reading the output.
-This is a good example for self join.
+A problem with bash and coreutils is how to do a self join with data from
+standard input. As mentioned earlier coproc is a method for pipeline redirection. This is not required by the Posix standard. A coproc can join two streams. 
+This requires coproc. At some point the input must be closed before reading the output. A second coproc is necessary to join two streams. 
 
-But there is a warning about multiple coproc in Bash version 4.4.
-https://unix.stackexchange.com/questions/86270/how-do-you-use-the-command-coproc-in-various-shells 
-This example uses file descriptors of coproc
-But there is a warning about multiple coproc in Bash version 4.4.
-A coproc returns a pair file descriptors for input and output
-In Bash coproc returns a pair file descriptors for input and output
 [source,sh]
 ------
 bash -e <<-'EOF'
@@ -378,43 +286,159 @@ EOF
 )"
 -----
 
+== Coreutils
+
+[quote,Debian]
+__
+ This package contains the basic file, shell and text manipulation
+ utilities which are expected to exist on every operating system.
+__
+
+Many commands in coreutils are a tools for text processing.  All together they
+are like the SQL of shell programming. The join command is one of the most
+important commands in SQL and coreutils. There is no self join in coreutils.
+In coreutils the joined columns is moved to the left. Empty values are equal.
+
+- https://www.gnu.org/software/coreutils/
+- http://www.maizure.org/projects/decoded-gnu-coreutils/
+
+.join
+[source,sh]
+-----------
+# Column with two rows
+seq 2
+
+# Additional column with two rows
+seq 2 | nl
+
+# Inner join with three rows
+seq 2 | nl | join - <(seq 3)
+
+# Outer join with three rows
+seq 2 | nl | join - <(seq 3) -a2
+
+# Cross join with the empty columns
+seq 2 | nl | join - <(seq 3) -j3
+
+# Additional column with a cross join of a single row
+seq 2 | nl | join - <(seq 1) -j3
+-----------
+
+A additonal key column can be added before ordering with the join program. In the example the key is used to sort the output of the tee process.
+.join
+[source,sh]
+------
+seq 6 | sed s/^/\\\\x4/ | xargs -0 printf %b | nl \
+	| tee \
+		>(head -n4 | join -j3 <(seq 1) -) \
+			> \
+		>(tail -n4 | join -j3 <(seq 2 2) -) \
+	| sort -k2 | join -11 -22 <(seq 3 4) -
+-----
+
+The join command moves the key column to the left. There is no easy way to
+reorder columns with coreutils. With cut the order remains in the same order
+that is read. This is where awk becomes a useful tool.
+- https://lists.gnu.org/archive/html/bug-coreutils/2012-12/msg00117.html
+
+This example replaces column 2 with 0 where column 1 is not 0.
+[source,sh]
+------
+bash <<-'EOF'
+	paste <(
+		echo $'a\n0\nb\n0\nc'
+	) <(
+		seq -5 -1
+	) | awk '{if($1) print $1,0; else print $1,$2} '
+EOF
+------
+
+Typescript records the in and output of a terminal.
+After recording the file can be replayed with scriptreplay.
+The input from keybourd is wrong with a different file descriptor.
+Please see man script | less +/^BUGS about issues with input redirection 
+
+.typescript
+[source,sh]
+------------
+script 3<&0 0<<-'SCRIPT' -c "
+		exec bash <&0	
+	"
+	date
+	exec bash 0<&3
+SCRIPT
+------------
+
+The same example with grep and coreutils to sort the stdout of subprocesses.
+[source,sh]
+------
+bash <<-'EOF'
+	join <(
+		join <(
+			paste <(
+				echo $'a\n0\nb\n0\nc'
+			) <(
+				seq -5 -1
+			) | nl | sort -k2
+			) <(
+				seq 0 0 | nl
+			) -j2 -a1 | sort -k4
+		) <(
+			seq 0 1
+		) -e0 -21 -14 -a1 | sort -k3 | nl -nln | tee >(
+			grep -P \\t0 | cut -d\  -f1- | join - <(
+				seq 0 0
+			) -j3 -a1 | cut -d\  -f1-3
+		) > >(
+			grep -P \\t1 | cut -d\  -f1- | join - <(
+				seq 0 0
+			) -j3 -a1 | cut -d\  -f1,2,5
+		) | sort -k2 | cut -d\  -f1,3
+EOF
+------
+
 == Stream editor sed
 
 Streams can be manipulated with the sed command.
 It is one of the simple but powerful commands.
+info sed --index-search='evaluate'
 
 .sed
 [source,sh]
 -----
-info sed --index-search='evaluate'dd
-
 # Pattern space and hold space, branches and evaluate.
 # The exmple swaps every other line of the input.
 # There are GNU specific commands like evaluate.
 # It is not documented in the man page.
-seq 8 | sed '1~2{h;d};0~2{G}'
-seq 6  | sed -e's/^/seq /' -e 's/$/ | paste -s/e'
+seq 8 |
+sed '1~2{h;d};0~2{G}'
+seq 6  |
+sed -e's/^/seq /' -e 's/$/ |
+paste -s/e'
 printf ' 1\n 2\n 3\n4\n5\n 6\n 7\n' | sed '1s/^ //;:a;$!N;s/\n / /;ta;P;D;'
 
 # With sed monitor file and execute commands with sed
 stdbuf -o0 bash <<-'EOF'
         tail -F fifo | xxd -p -c1 | sed s/.*/date/e | xargs -I@ printf %q\\n @
+
+# info sed shows additional documentation
+info sed --index-search='evaluate'
 -----
 
 [source,sh]
 ----
 # A process pipeline that greps upgrades from debian package log file:
 bash <<-'EOF'
-	cat /var/log/dpkg.log{.1,} | \
-	grep -P '.{20}upgrade' | \
-	cut -d' ' -f4,5,7 | \
-	sed 's/:/ /' | \
-	grep -o '[^[:space:]]*' | \
-	sed  -n -e 'p;n;x;n;p;x;p;' | \
-	grep xserver -A+2 | \
-	paste - - - -d_ | \
-	xargs urlencode | \
-	tr '[[:upper:]]' '[[:lower:]]' | \
+	cat /var/log/dpkg.log{.1,} |
+	grep -P '.{20}upgrade' |
+	cut -d' ' -f4,5,7 |
+	sed 's/:/ /' |
+	grep -o '[^[:space:]]*' |
+	sed  -n -e 'p;n;x;n;p;x;p;' |
+	grep xserver -A+2 |
+	paste - - - -d_ |
+	xargs urlencode |
+	tr '[[:upper:]]' '[[:lower:]]' |
 	sed 's/$/.deb/'
 EOF
 -----
@@ -434,8 +458,7 @@ seq 8 | sed '1~2{h;d};0~2{G}'
 
 sed P;D commands
 seq 6  | sed 'l;N;P;D'
-printf ' 1\n 2\n 3\n4\n5\n 6\n 7\n' | sed '1s/^ //;:a;$!N;s/\n / /;ta;P;D;' --posix
-
+printf ' 1\n 2\n 3\n4\n5\n 6\n 7\n' | sed '1s/^ //;:a;$!N;s/\n / /;ta;P;D;' 
 -----
 
 == xargs

@@ -1,0 +1,69 @@
+:http: .
+== BusyBox/Jenkins/Samba/FTP/Apache
+
+Jenkins is a build and continuous integration service.
+The build server can be combined with Maven for Java and Samba.
+
+link:{http}/Java.html[Java]
+link:{http}/Samba.html[Samba]
+
+- https://busybox.net/FAQ.html
+- http://tldp.org/LDP/sag/html/config-init.html
+
+=== Jenkins
+
+.jenkins
+[source,shell]
+---------------------------------------------
+include::../tools/busybox.sh[]
+---------------------------------------------
+
+.init
+[source,shell]
+---------------------------------------------
+include::../tools/init.sh[]
+---------------------------------------------
+
+.shellinabox
+[source,shell]
+---------------------------------------------
+/usr/bin/shellinaboxd -d -c /var/lib/shellinabox -p 4200 -u shellinabox -g shellinabox --user-css 'Black on White:+/etc/shellinabox/options-enabled/00+Black on White.css,White On Black:-/etc/shellinabox/options-enabled/00_White On Black.css;Color Terminal:+/etc/shellinabox/options-enabled/01+Color Terminal.css,Monochrome:-/etc/shellinabox/options-enabled/01_Monochrome.css' --no-beep --service=/:root:root:HOME:lkvm\ run\ -kappliance.d/kernel\ -iappliance.d/initrd\ -dappliance.d/root\ -p'root=/dev/vda'
+---------------------------------------------
+
+=== Apache
+
+Apache in chroot environment should use a different port.
+
+Proxy http request
+
+- http://httpd.apache.org/docs/current/bind.html
+- https://httpd.apache.org/docs/current/howto/cgi.html
+- https://httpd.apache.org/docs/current/howto/reverse_proxy.html
+
+.shellinabox
+[source,xml]
+---------------------------------------------
+# cgi is enabled by default
+cat > /etc/apache2/ports.conf <<-'EOF'
+	Listen localhost:8001
+EOF
+
+# cgi is enabled by default
+cat > /etc/apache2/conf-available/cgi-bin <<-'EOF'
+	<Directory "/usr/lib/cgi-bin">
+		Options ExecCGI
+		SetHandler cgi-script
+	</Directory>
+EOF
+
+# apache proxy
+cat > /etc/apache2/conf-available <<-'EOF'
+	<Location /shell>
+		ProxyPass / http://localhost:4200/
+	</Location>
+EOF
+
+a2enmod cgid
+a2enconf serve-cgi-conf
+---------------------------------------------
+
