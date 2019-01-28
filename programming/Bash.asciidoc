@@ -1,5 +1,5 @@
-GNU Bash
-========
+POSIX Shells
+===========
 
 Standard input/output
 ---------------------
@@ -96,7 +96,7 @@ EOF
 Here documents
 --------------
 
-Here documents can create file descriptors in a script.
+Here documents are connected to file descriptors in a script.
 
 [source,sh]
 -----------
@@ -112,6 +112,15 @@ CAT
 	text	
 TEXT
 -----------
+
+The nect example uses a here document in bash script with perl
+
+[source,sh]
+-----------
+include::mboxtotext.sh[]
+-----------
+
+=== GNU Bash
 
 This chapter is about Bash only features.
 
