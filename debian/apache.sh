@@ -169,6 +169,9 @@ PACKAGES
 	[ -d /var/lib/shellinabox ] || {
 		mkdir /var/lib/shellinabox
 		chown shellinabox:shellinabox /var/lib/shellinabox
+
+		[ -r /etc/letsencrypt/live/$(hostname)/privkey.pem ] &&
+		[ -r /etc/letsencrypt/live/$(hostname)/fullchain.pem ] &&
 		cat \
 			/etc/letsencrypt/live/$(hostname)/privkey.pem \
 			/etc/letsencrypt/live/$(hostname)/fullchain.pem \

@@ -1,19 +1,20 @@
 #!/bin/sh
 # argument $1 selects the application
-# example: time sudo TMPDIR=/mnt/disk/tmp bash -x install.sh jenkins
+# example: time sudo TMPDIR=/mnt/disk/tmp bash -x makecgi.sh jenkins
 0<<-'APPLICATION' \
 grep $1 |
 	shellinabox
 	supermin
 	cdimage
 	jenkins
+	postgres
 APPLICATION
 while read REPLY
 do
 	bash -se <<-'BASH' $(bash -c "printf %q $REPLY")
 
 		[ -d debian ] || exit 1
-		[ -d ../$1 ] || mkdir ../$1
+		[ -d ../scriptreplay/$1 ] || mkdir ../scriptreplay/$1
 
 		< /dev/null \
 		script \
