@@ -6,7 +6,7 @@
 4<<-APTSOURCES \
 5<<-'PACKAGES' \
 6<<-'CGIBIN' \
-bash -x
+bash -ex
 	
 	bash -ex <&3
 
@@ -38,7 +38,7 @@ bash -x
 
 	<<-'SCRIPT' \
 	sed -f - -i /etc/apache2/ports.conf
-		/Listen/s/[[:digit:]]*$/8001/
+		/^Listen/s/[[:digit:]]*$/8001/
 	SCRIPT
 
 	sed -f - -i /etc/apache2/sites-available/000-default.conf <<-'SCRIPT'
@@ -65,13 +65,12 @@ SETUP
 
 	dpkg --install devuan-keyring*
 
-	wget --no-check-certificate --output-document=- \
-		https://pkg.jenkins.io/debian/jenkins.io.key |
-	apt-key add -
-
 	cat > /etc/apt/sources.list <&4
 
 	apt-get update
+
+	# replace systemctl with dummy
+	ln -s /bin/true /bin/systemctl
 
 	# vim
 	cat > ~/.vimrc <<-'VIMRC'
@@ -80,18 +79,15 @@ SETUP
 		set paste
 	VIMRC
 
+	# set runlevel with runit-init
+	apt-get purge --yes --allow-remove-essential sysvinit-core &&
+	apt-get install --yes runit-init
+
 	# install
 	DEBIAN_FRONTEND=noninteractive \
 	xargs apt-get install --yes --quiet <&5 \
 	# --target-release=t \
 	# --option=APT::Default-Release=ascii
-
-	# runlevel script
-	: <<-'SKIP'
-		apt-get purge --yes --allow-remove-essential sysvinit-core &&
-		apt-get install --yes runit-init ||	
-		exit 1
-	SKIP
 
 APTINSTALL
 	#deb ftp://localhost/debian ascii main
@@ -105,8 +101,7 @@ APTINSTALL
 	#deb-src http://pkgmaster.devuan.org/merged ascii main
 	#deb-src http://pkgmaster.devuan.org/merged testing main
 	#deb-src http://pkgmaster.devuan.org/merged unstable main
-	deb http://pkg.jenkins-ci.org/debian binary/ 
-	deb http://pkgmaster.devuan.org/merged unstable main
+	deb http://pkgmaster.devuan.org/merged testing main
 APTSOURCES
 	alsa-utils
 	apache2
@@ -116,6 +111,7 @@ APTSOURCES
 	busybox
 	ca-certificates
 	cgpt
+	cockpit-ws
 	console-common
 	curl
 	debhelper
@@ -132,7 +128,7 @@ APTSOURCES
 	fakeroot
 	fbterm
 	fuseiso
-	gcc-6
+	gcc
 	git
 	gnupg2
 	htop

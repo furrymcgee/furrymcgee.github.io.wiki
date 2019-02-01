@@ -1,6 +1,8 @@
 #!/bin/sh
 # https://git.devuan.org/devuan/devuan-sdk
 # sudo TERM=linux schroot -d/root -- bash -ex < postgres.sh
+# aborting: unknown group 'cockpit-ws' in statoverride file
+# dpkg-reconfigure cockpit-ws 
 
 3<&0 \
 6<debian/debootstrap.sh \

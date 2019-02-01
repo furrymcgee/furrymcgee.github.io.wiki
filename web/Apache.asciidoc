@@ -87,6 +87,7 @@ openssl req -x509 -key ~/privkey.pem -sha256 -out ~/freenode.pem -days 7200 --ba
 /NETWORK REMOVE freenode
 /SERVER ADD -ssl -ssl_verify -ssl_cert ~/freenode.pem -ssl_pkey ~/privkey.pem -network freenode chat.freenode.net 6697
 /SERVER ADD -ssl -ssl_cert ~/freenode.pem -ssl_pkey ~/privkey.pem -network freenode chat.freenode.net 6697
+/NETWORK add freenode
 
 # The first connection requires registration, identification and certificate
 /CONNECT freenode
