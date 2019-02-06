@@ -1,10 +1,4 @@
 #!/bin/bash
-#! This file is a shell syntax files.
-#! Comments can be modified for asciidoc syntax.
-#! Lines starting with '#!' should be removed.
-#! Double number-sigs '##' with any whitespace should be removed too.
-#! Create asciidoc html output with:
-#! sed '/^#!/d; s/^##\s*//' | asciidoc -a toc 
 
 # Extract the raw image
 7za x WindowsXPMode_en-us.exe
