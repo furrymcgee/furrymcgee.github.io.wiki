@@ -69,9 +69,6 @@ SETUP
 
 	apt-get update
 
-	# replace systemctl with dummy
-	ln -s /bin/true /bin/systemctl
-
 	# vim
 	cat > ~/.vimrc <<-'VIMRC'
 		source $VIMRUNTIME/defaults.vim
@@ -82,6 +79,7 @@ SETUP
 	# set runlevel with runit-init
 	apt-get purge --yes --allow-remove-essential sysvinit-core &&
 	apt-get install --yes runit-init
+	update-alternatives --install /sbin/systemctl systemctl /usr/sbin/update-rc.d 50
 
 	# install
 	DEBIAN_FRONTEND=noninteractive \
