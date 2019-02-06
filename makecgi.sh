@@ -7,6 +7,7 @@ grep $1 |
 	supermin
 	cdimage
 	jenkins
+	jitsi
 	postgres
 APPLICATION
 while read REPLY

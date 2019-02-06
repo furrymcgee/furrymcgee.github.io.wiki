@@ -63,6 +63,9 @@ SETUP
 	wget --continue \
 		http://pkgmaster.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
 
+	# aborting: unknown group 'cockpit-ws' in statoverride file
+	getent passwd cockpit-ws || dpkg-reconfigure cockpit-ws 
+
 	dpkg --install devuan-keyring*
 
 	cat > /etc/apt/sources.list <&4
@@ -79,7 +82,7 @@ SETUP
 	# set runlevel with runit-init
 	apt-get purge --yes --allow-remove-essential sysvinit-core &&
 	apt-get install --yes runit-init
-	update-alternatives --install /sbin/systemctl systemctl /usr/sbin/update-rc.d 50
+	update-alternatives --install /sbin/systemctl update-rc /usr/sbin/update-rc.d 50
 
 	# install
 	DEBIAN_FRONTEND=noninteractive \
