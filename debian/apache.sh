@@ -63,9 +63,6 @@ SETUP
 	wget --continue \
 		http://pkgmaster.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
 
-	# aborting: unknown group 'cockpit-ws' in statoverride file
-	getent passwd cockpit-ws || dpkg-reconfigure cockpit-ws 
-
 	dpkg --install devuan-keyring*
 
 	cat > /etc/apt/sources.list <&4
@@ -90,6 +87,9 @@ SETUP
 	# --target-release=t \
 	# --option=APT::Default-Release=ascii
 
+	# aborting: unknown group 'cockpit-ws' in statoverride file
+	dpkg-statoverride --remove /usr/lib/cockpit/cockpit-session
+
 APTINSTALL
 	#deb ftp://localhost/debian ascii main
 	#deb http://deb.devuan.org/merged beowulf main
@@ -103,6 +103,7 @@ APTINSTALL
 	#deb-src http://pkgmaster.devuan.org/merged testing main
 	#deb-src http://pkgmaster.devuan.org/merged unstable main
 	deb http://pkgmaster.devuan.org/merged testing main
+	deb http://pkgmaster.devuan.org/merged unstable main
 APTSOURCES
 	alsa-utils
 	apache2
@@ -112,7 +113,6 @@ APTSOURCES
 	busybox
 	ca-certificates
 	cgpt
-	cockpit-ws
 	console-common
 	curl
 	debhelper

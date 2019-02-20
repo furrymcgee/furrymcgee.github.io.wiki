@@ -15,7 +15,7 @@ link:{http}/Samba.html[Samba]
 .jenkins
 [source,shell]
 ---------------------------------------------
-include::../tools/busybox.sh[]
+include::../tools/jdk.sh[]
 ---------------------------------------------
 
 .init

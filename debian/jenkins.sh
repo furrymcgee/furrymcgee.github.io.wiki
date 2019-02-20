@@ -1,30 +1,14 @@
 #!/bin/sh
 # Run debootstrap and build schroot
 # sudo TERM=linux schroot -d/root -- bash -ex < cdimage.sh
-exec bash -ex 
+exec bash -ex \
 3<&0 \
-4<<-'LKVM' \
+0<<-'DEBOOTSTRAP' \
 5<<-'CGI-BIN' \
 6<debian/debootstrap.sh \
 7<debian/apache.sh \
-8<tools/busybox.sh \
-9<<-'APT' \
-0<<-'DEBOOTSTRAP' \
-
-	service atd start
-	at NOW+3min <<<killall\ lkvm
-	exec lkvm run -k appliance.d/kernel -i appliance.d/initrd -d appliance.d/root  -p root=/dev/vda
-LKVM
-	jenkins
-CGI-BIN
-	cat > /etc/apt/sources.list.d/jenkins-ci.list <<-'CAT'
-		deb http://pkg.jenkins-ci.org/debian binary/ 
-	CAT
-
-	wget --no-check-certificate --output-document=- \
-		https://pkg.jenkins.io/debian/jenkins.io.key |
-	apt-key add -
-APT
+8<tools/jdk.sh \
+10<tools/lkvm.sh \
 
 	# create schroot
 	schroot -d/root -- true &> /dev/null || 
@@ -41,9 +25,17 @@ APT
 		/bin/su -l jenkins --shell=/bin/bash -c '/bin/java -Djava.awt.headless=true -jar /usr/share/jenkins/jenkins.war --webroot=/var/cache/jenkins/war --httpPort=8080 --enable-future-java'
 	RUN
 
-	schroot -d/root <&8
+	schroot -d/root <&8 -- bash -ex
+
+	schroot -d/root <&10
 
 	# start
-	exec schroot -d/root <&9
+	tty || { 
+		service atd start
+		at NOW+3min <<<killall\ lkvm
+	}
+	exec schroot -d/root <&3 -- lkvm run -k appliance.d/kernel -i appliance.d/initrd -d appliance.d/root -p root=/dev/vda
 
 DEBOOTSTRAP
+	jenkins
+CGI-BIN

@@ -109,16 +109,6 @@ SED
 			guest only = yes
 	SMB
 
-	useradd jenkins --create-home
-	chown jenkins /var/lib/jenkins /var/cache/jenkins
-	sed -i /etc/init.d/jenkins \
-		-e /JAVA_ALLOWED_VERSION/s/\"18\"/\"110\ 2019-01-15\"/
-
-	sed -i /etc/default/jenkins -f - <<-'SED'
-		/enable-future-java/b
-		/^JENKINS_ARGS/s/"\(.*\)"/"\1 --enable-future-java"/
-	SED
-
 	# https://busybox.net/FAQ.html#job_control
 	cat > /etc/init.d/rcS <<-'RUN'
 		DEBIAN_FRONTEND=noninteractive \
@@ -185,8 +175,8 @@ LKVM
 		--assume-yes \
 		--option='Acquire::http::AllowRedirect=true' \
 		--option='APT::Get::Download-Only=false' \
-		at bash dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged jenkins=2.156 default-jre || exit 1
+		at bash dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged || exit 1
 
-	supermin --verbose --prepare --use-installed -o supermin.d at busybox mount bash dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged jenkins default-jre || exit 1
+	supermin --verbose --prepare --use-installed -o supermin.d at busybox mount bash dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged || exit 1
 
 APPLIANCE

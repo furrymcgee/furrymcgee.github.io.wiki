@@ -1,6 +1,7 @@
 #!/bin/bash
 # Devuan debootstrap and schroot
 
+test -d $TMPDIR || exit 1
 cd $(mktemp -d)
 
 apt-get install --yes debootstrap schroot fuseiso
