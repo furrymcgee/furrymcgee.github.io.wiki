@@ -1,0 +1,90 @@
+:http: .
+
+== TYPO3
+
+TYPO3 is a PHP web framework available on different platforms. It provides a backend interface for users and administrators.
+
+=== Installation
+
+
+# Composer
+# https://getcomposer.org/doc/articles/handling-private-packages-with-satis.md
+# https://code.tutsplus.com/tutorials/setting-up-a-local-mirror-for-composer-packages-with-satis--net-36726
+# https://getcomposer.org/doc/03-cli.md#archive
+# https://tech.m6web.fr/composer-installation-without-github.html
+
+This script installs Typo3 with composer with two different methods.
+After online installation from Packagist repository it creates
+a local repository and installs typo agein for comparison.
+The installation can be reviewed with the link.
+
+- link:{http}/typo3
+- link:{http}/cgit/www/typo3
+
+[source,perl]
+-------------
+include::../tools/typo3.sh[]
+-------------
+
+=== Configuration
+
+This typo3 configuration uses backend interface and config files.
+
+. Touch FIRST_INSTALL in web
+. Copy files to public/typo3conf/ext
+. Start typo3 backend in browser
+. Open List module menu
+. Add Home template page with little plus icon
+. Include template file in setup
+. Add more template pages inside home
+. Define page constants 
+
+- https://docs.typo3.org/typo3cms/InstallationGuide/In-depth/ThePackageInDetail/Index.html?highlight=fileadmin
+- https://docs.typo3.org/typo3cms/TemplatingTutorial/SharingAndSwitching/Index.html
+
+.Setup
+[source,perl]
+-------------
+# Constant definition
+src="https://lippydanger.jumpingcrab.com/cgi-bin/typo3"
+
+# Include TypoScript in setup
+# https://stackoverflow.com/questions/43592397/include-external-setup-files-in-setup-txt-typo3
+<INCLUDE_TYPOSCRIPT: source="FILE:typo3conf/ext/menu.txt">
+-------------
+
+=== Fluid Templating
+
+Fluid Template have additional variables "{data.title}" for example. This can be used to generate more dynamic templates.
+
+- https://docs.typo3.org/typo3cms/TemplatingTutorial/BasicFluidTemplates/Index.html
+- https://wiki.typo3.org/Fluid
+- https://wiki.typo3.org/T3Doc/Fluidtemplate_by_example
+- https://docs.typo3.org/typo3cms/extensions/dce/Index.html
+
+.Fluid
+[source,txt]
+-------------
+page.1 = FLUIDTEMPLATE
+page.1 {
+   templateName = ForLayouts
+   templateRootPaths.1 = typo3conf/ext
+   layoutRootPath = typo3conf/ext
+   variables {
+	  contentNormal < styles.content.get
+   }
+}
+-------------
+
+=== Backup 
+
+A backup requires the config files and the database.
+
+- https://docs.typo3.org/typo3cms/InstallationGuide/Upgrade/Backup/Index.html
+
+
+.Backup
+[source,shell]
+--------------
+tar czf ../typo3conf.tgz config/ public/typo3conf/ var/sqlite
+--------------

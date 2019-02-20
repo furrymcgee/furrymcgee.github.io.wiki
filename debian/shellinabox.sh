@@ -1,6 +1,8 @@
 #!/bin/sh
 # Run debootstrap and build schroot
 # sudo TERM=linux schroot -d/root -- bash -ex < cdimage.sh
+# cat /etc/letsencrypt/live/lippydanger.jumpingcrab.com/{privkey,fullchain}.pem |
+# tee /var/lib/shellinaboxd/certificate{,-lippydanger.jumpingcrab.com}.pem
 3<&0 \
 6<debian/debootstrap.sh \
 7<debian/apache.sh \

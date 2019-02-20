@@ -1,3 +1,6 @@
 [submodule "cgi-bin"]
 	path = cgi-bin
 	url = ./cgi-bin/
+[submodule "web/typo3"]
+	path = web/typo3
+	url = ./web/typo3

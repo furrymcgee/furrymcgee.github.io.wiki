@@ -88,6 +88,7 @@ SETUP
 	# --option=APT::Default-Release=ascii
 
 	# aborting: unknown group 'cockpit-ws' in statoverride file
+	[ ! -e /usr/lib/cockpit/cockpit-session ] ||
 	dpkg-statoverride --remove /usr/lib/cockpit/cockpit-session
 
 APTINSTALL
@@ -102,6 +103,7 @@ APTINSTALL
 	#deb-src http://pkgmaster.devuan.org/merged ascii main
 	#deb-src http://pkgmaster.devuan.org/merged testing main
 	#deb-src http://pkgmaster.devuan.org/merged unstable main
+	deb http://pkgmaster.devuan.org/merged stable main
 	deb http://pkgmaster.devuan.org/merged testing main
 	deb http://pkgmaster.devuan.org/merged unstable main
 APTSOURCES
