@@ -5,6 +5,29 @@ Apache is a webserver for git http backend.
 
 - https://www.pitt-pladdy.com/blog/_20160311-131130_0000_Git_on_Smart_HTTP_with_read_write_authentication/
 
+=== Basic Authentication
+[source,shell]
+---------
+cat > /etc/apache2/sites-available <<-'EOF'
+<VirtualHost *:80>
+	ServerName zanymumbler.chickenkiller.com
+	ServerAdmin webmaster@localhost
+	DocumentRoot /var/www/
+	<Directory html>
+			Options Indexes FollowSymLinks
+			AllowOverride None
+			Require all granted
+	</Directory>
+	<Directory web>
+		SSLRequireSSL
+		AuthType Basic
+		AuthName "Restricted Content"
+		AuthUserFile /etc/htpasswd
+		Require valid-user
+	</Directory>
+</VirtualHost>
+EOF
+---------
 
 === SSL Certificates
 
@@ -133,3 +156,49 @@ EOF
 -----
 
 
+=== PAM Pluggable Authentication Modules Library
+
+A user can be mapped to another user in the database.
+
+- https://mariadb.com/kb/en/library/authentication-plugin-pam/
+- https://mariadb.com/kb/en/library/user-and-group-mapping-with-pam/
+- https://mariadb.com/resources/blog/configuring-pam-authentication-and-user-mapping-with-mariadb/
+- https://mariadb.com/kb/en/library/configuring-pam-authentication-and-user-mapping-with-unix-authentication/#configuring-the-pam_user_map-pam-module
+
+[source,shell]
+-------
+#!/bin/sh
+# This example maps a mysql user to a  mariadb user
+apt-get install mariadb-server
+apt-source mariadb-server
+gcc mariadb-*-*/plugin/auth_pam/mapper/pam_user_map.c -shared -lpam -fPIC -o pam_user_map.so
+install --mode=0755 pam_user_map.so /lib64/security/
+
+cat > /etc/security/user_map.conf <<-'EOF'
+	#comments and empty lines are ignored
+	john: jack
+	bob:  admin
+	top:  accounting
+	foo:  bar
+	@group_ro: readonly
+EOF
+
+cat /etc/pam.d/mysql <<-'EOF'
+	auth required pam_unix.so audit
+	account required pam_unix.so audit
+	auth required pam_user_map.so
+EOF
+
+mysql <<-'SQL'
+	INSTALL SONAME 'auth_pam';
+
+	CREATE USER 'bar'@'%' IDENTIFIED via pam USING 'mysql';
+	GRANT ALL PRIVILEGES ON *.* TO 'bar'@'%' ;
+
+	CREATE USER ''@'%' IDENTIFIED VIA pam USING 'mariadb';
+	GRANT PROXY ON 'bar'@'%' TO ''@'%';
+	FLUSH PRIVILEGES;
+	-- Verify
+	SELECT USER(), CURRENT_USER();
+SQL
+-------

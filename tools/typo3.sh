@@ -4,11 +4,10 @@
 # If /proc/self/fd/3 is readable it will be used for sulogin
 # example: sudo -C4 TERM=linux schroot -d/root 3<&0 <tools/typo3.sh
 
+# This version of TYPO3 CMS requires PHP 7.2 or above
 # Fluid templates are not required in a minimal install
 # "typo3/cms-tstemplate": "9.5.*@dev",
 # "typo3/cms-fluid-styled-content": "9.5.*@dev"
-# This version of TYPO3 CMS requires PHP 7.2 or above
-# With local satis repository a version field is required in composer.json
 exec bash -ex \
 0<<-'BASH' \
 5<<-'MYREPO' \
@@ -16,8 +15,9 @@ exec bash -ex \
 7<<-'MINIMAL9' \
 
 	# composer
-	jq --version || 
-	apt-get --yes install jq moreutils 
+	mysql --version || 
+	apt-get --yes install mariadb-server jq moreutils 
+
 	composer --version --no-ansi ||
 	DEBIAN_FRONTEND=noninteractive apt install \
 		-t stable \
@@ -28,71 +28,102 @@ exec bash -ex \
 	composer php-xml libapache2-mod-php \
 	php-gd php-zip php-mysql php-intl php-sqlite3
 
+	sed -f - -i /etc/apache2/sites-available/000-default.conf <<-'EOF'
+		/DocumentRoot/s%/var/www.*%/var/www%
+	EOF
+
+	cat > /etc/apache2/conf-available/typo3.conf <<-'EOF'
+		DirectoryIndex /typo3/index.php
+		Alias /dist/ /var/www/repo/dist/
+		Alias /typo3/ /var/www/typo3/typo3/
+		Alias /typo3temp/ /var/www/typo3/typo3temp/
+	EOF
+
+	a2enconf typo3
+
+	xargs -I@ service @ restart \
+	<<-'SERVICE'
+		apache2
+		mysql
+	SERVICE
+
 	# www-data
 	usermod www-data --shell=
 	getent passwd www-data |
 	cut -d: -f6 |
 	xargs chown www-data -R
 	su www-data -c bash\ -ex <<-'WWW-DATA'
-		cd && rm -rf html satis typo3 || exit 1
+		cd && rm -rf cms satis repo typo3 || exit 1
 
 		# composer create-project typo3/cms-base-distribution . 8.7.2
-		[ -d ~/typo3 ] || bash -ex <<-'TYPO3'
-			cd && mkdir typo3 && cd typo3 || exit 2
-			git clone https://github.com/TYPO3/minimal --branch 8.0 .
-			composer update --prefer-dist --no-ansi
+		[ -d cms ] || bash -ex <<-'TYPO3'
+			mkdir cms || exit 2
+			git clone https://github.com/TYPO3/minimal --branch 8.0 cms
+			composer update --prefer-dist --no-ansi --working-dir=cms
 		TYPO3
-		[ -d ~/satis ] || bash -ex <<-'SATIS'
-			cd && mkdir satis && cd satis || exit 3
-			git clone https://github.com/composer/satis .
+		[ -d satis ] || bash -ex <<-'SATIS'
+			mkdir satis || exit 3
+			git clone https://github.com/composer/satis satis
 			jq 'del(.["require-dev"])' \
-			< composer.json |
-			sponge composer.json
-			composer update --prefer-dist --no-ansi --no-dev
+			< satis/composer.json |
+			sponge satis/composer.json
+			composer update \
+				--prefer-dist \
+				--no-ansi \
+				--no-dev \
+				--working-dir=satis
 		SATIS
-		[ -d ~/html ] || bash -ex <<-'HTML'
-			cd && mkdir html && cd html || exit 4
-			cat > satis.json <&5
-			php ~/satis/bin/satis build satis.json . --no-ansi
+		[ -d repo ] || bash -ex <<-'HTML'
+			mkdir repo || exit 4
+			cat > repo/satis.json <&5
+			php satis/bin/satis build repo/satis.json repo --no-ansi
 		HTML
-	WWW-DATA
+		[ -d typo3 ] || bash -ex <<-'TYPO3'
+			mkdir typo3 || exit 6
 
-	service apache2 start
-
-	cd /tmp && rm -rf typo3 || exit 5
-	[ -d /tmp/typo3 ] || su shellinabox -c bash\ -ex <<-'TYPO3'
-		mkdir typo3 && cd typo3 || exit 6
-
-		<&6 \
-		sed s/\\\^8.7.9/8.7.24/ |
-		3<<-'FILTER' \
-		4<<-'JSON' \
-		jq --slurp --from-file /dev/fd/3 /dev/fd/4 - \
-		> composer.json
-			.[1] * .[0]
-		FILTER
-			{
-			  "version": "8",
-			  "repositories": [
+			# local satis repo requires version field 
+			<&6 \
+			sed s/\\\^8.7.9/8.7.24/ |
+			3<<-'FILTER' \
+			4<<-'JSON' \
+			jq --slurp --from-file /dev/fd/3 /dev/fd/4 - \
+			> typo3/composer.json
+				.[1] * .[0]
+			FILTER
 				{
-				  "packagist": false
-				},
-				{
-				  "type": "composer",
-				  "url": "http://127.0.0.1:8001/"
+				  "version": "8",
+				  "repositories": [
+					{
+					  "packagist": false
+					},
+					{
+					  "type": "composer",
+					  "url": "http://127.0.0.1:8001/repo"
+					}
+				  ],
+				  "config": {
+					"secure-http": false
+				  }
 				}
-			  ],
-			  "config": {
-				"secure-http": false
-			  }
-			}
-		JSON
-		composer install --prefer-dist --no-ansi --verbose
-	TYPO3
-
-	[ -r /proc/self/fd/3 ] &&
-	exec sulogin --login-shell --timeout=3 <&3
+			JSON
+			composer install \
+				--prefer-dist \
+				--no-ansi \
+				--verbose \
+				--working-dir=typo3
+			
+			touch typo3/FIRST_INSTALL 
+		TYPO3
+	WWW-DATA
 	
+	mysql <<-'EOF'
+		DROP DATABASE IF exists typo3;
+		DROP USER IF exists typo3;
+		CREATE DATABASE typo3;
+		CREATE USER typo3 IDENTIFIED by 'strongpassword';
+		USE typo3;
+		GRANT ALL PRIVILEGES ON * TO 'typo3';
+	EOF
 BASH
 	{
 	  "name": "my/repo",

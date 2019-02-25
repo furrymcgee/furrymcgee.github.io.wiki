@@ -26,7 +26,8 @@ The installation can be reviewed with the link.
 include::../tools/typo3.sh[]
 -------------
 
-=== Configuration
+
+=== HTML
 
 This typo3 configuration uses backend interface and config files.
 
@@ -42,7 +43,7 @@ This typo3 configuration uses backend interface and config files.
 - https://docs.typo3.org/typo3cms/InstallationGuide/In-depth/ThePackageInDetail/Index.html?highlight=fileadmin
 - https://docs.typo3.org/typo3cms/TemplatingTutorial/SharingAndSwitching/Index.html
 
-.Setup
+.TypoScript
 [source,perl]
 -------------
 # Constant definition
@@ -52,6 +53,7 @@ src="https://lippydanger.jumpingcrab.com/cgi-bin/typo3"
 # https://stackoverflow.com/questions/43592397/include-external-setup-files-in-setup-txt-typo3
 <INCLUDE_TYPOSCRIPT: source="FILE:typo3conf/ext/menu.txt">
 -------------
+
 
 === Fluid Templating
 
@@ -88,3 +90,5 @@ A backup requires the config files and the database.
 --------------
 tar czf ../typo3conf.tgz config/ public/typo3conf/ var/sqlite
 --------------
+
+

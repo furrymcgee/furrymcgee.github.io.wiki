@@ -32,6 +32,8 @@ The POSIX commands are pipe(2) and dup(2).
 
 Type of file descriptors are determined by their source.
 If this is ambiguous the less than or greater than define the direction.
+The less than should be used only for redirection of input and
+the greater than version only for the output.
 Both examples are equal redirection of stderr to stdout
 The parenthesis create subshells so that the redirection to stops
 after the process is finished.
