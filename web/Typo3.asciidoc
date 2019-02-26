@@ -6,26 +6,18 @@ TYPO3 is a PHP web framework available on different platforms. It provides a bac
 
 === Installation
 
-
-# Composer
-# https://getcomposer.org/doc/articles/handling-private-packages-with-satis.md
-# https://code.tutsplus.com/tutorials/setting-up-a-local-mirror-for-composer-packages-with-satis--net-36726
-# https://getcomposer.org/doc/03-cli.md#archive
-# https://tech.m6web.fr/composer-installation-without-github.html
-
 This script installs Typo3 with composer with two different methods.
 After online installation from Packagist repository it creates
 a local repository and installs typo agein for comparison.
 The installation can be reviewed with the link.
 
-- link:{http}/typo3
-- link:{http}/cgit/www/typo3
+- link:{http}/cms[Demo]
+- link:{http}/cgit/web/cms[Source]
 
 [source,perl]
 -------------
 include::../tools/typo3.sh[]
 -------------
-
 
 === HTML
 
@@ -53,6 +45,15 @@ src="https://lippydanger.jumpingcrab.com/cgi-bin/typo3"
 # https://stackoverflow.com/questions/43592397/include-external-setup-files-in-setup-txt-typo3
 <INCLUDE_TYPOSCRIPT: source="FILE:typo3conf/ext/menu.txt">
 -------------
+
+=== Composer
+
+Composer is the package manager for PHP repositories.
+
+- https://getcomposer.org/doc/articles/handling-private-packages-with-satis.md
+- https://code.tutsplus.com/tutorials/setting-up-a-local-mirror-for-composer-packages-with-satis--net-36726
+- https://getcomposer.org/doc/03-cli.md#archive
+- https://tech.m6web.fr/composer-installation-without-github.html
 
 
 === Fluid Templating
@@ -84,11 +85,10 @@ A backup requires the config files and the database.
 
 - https://docs.typo3.org/typo3cms/InstallationGuide/Upgrade/Backup/Index.html
 
-
 .Backup
 [source,shell]
 --------------
-tar czf ../typo3conf.tgz config/ public/typo3conf/ var/sqlite
+include::typo3/import.sh[]
 --------------
 
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Create typo3 website in chroot
+# Run debootstrap and build schroot create typo3 website in chroot
 # sudo TERM=linux schroot -d/root -- bash -ex < debian/typo.sh
 
 # Setup

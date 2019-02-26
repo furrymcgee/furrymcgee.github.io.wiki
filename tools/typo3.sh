@@ -1,9 +1,11 @@
 #!/bin/sh
-# Run debootstrap and build schroot
+# This installs TYPO3 Content Management System
+# https://docs.typo3.org/typo3cms/InstallationGuide/In-depth/ThePackageInDetail/Index.html
 
-# If /proc/self/fd/3 is readable it will be used for sulogin
-# example: sudo -C4 TERM=linux schroot -d/root 3<&0 <tools/typo3.sh
+# TYPO3 8.7
+# This version of TYPO3 CMS is suited for PHP 7.0
 
+# TYPO3 9.5
 # This version of TYPO3 CMS requires PHP 7.2 or above
 # Fluid templates are not required in a minimal install
 # "typo3/cms-tstemplate": "9.5.*@dev",
@@ -11,8 +13,8 @@
 exec bash -ex \
 0<<-'BASH' \
 5<<-'MYREPO' \
-6<<-'MINIMAL8' \
-7<<-'MINIMAL9' \
+6<<-'CMS8' \
+7<<-'CMS9' \
 
 	# composer
 	mysql --version || 
@@ -32,14 +34,30 @@ exec bash -ex \
 		/DocumentRoot/s%/var/www.*%/var/www%
 	EOF
 
-	cat > /etc/apache2/conf-available/typo3.conf <<-'EOF'
-		DirectoryIndex /typo3/index.php
-		Alias /dist/ /var/www/repo/dist/
-		Alias /typo3/ /var/www/typo3/typo3/
-		Alias /typo3temp/ /var/www/typo3/typo3temp/
+	cat > /etc/apache2/conf-available/satis.conf <<-'EOF'
+		RedirectMatch ^/satis$ /satis/
+		Alias /satis/ /var/www/satis/
+		Alias /dist/ /var/www/satis/dist/
+		<Directory /var/www/satis>
+			DirectoryIndex index.html
+			Options Indexes FollowSymLinks
+			AllowOverride None
+			Require all granted
+		</Directory>
+	EOF
+	cat > /etc/apache2/conf-available/cms.conf <<-'EOF'
+		RedirectMatch ^/cms$ /cms/
+		Alias /cms/ /var/www/cms/
+		<Directory /var/www/cms>
+			DirectoryIndex index.php
+			Options Indexes FollowSymLinks
+			AllowOverride None
+			Require all granted
+		</Directory>
 	EOF
 
-	a2enconf typo3
+	a2enconf satis
+	a2enconf cms
 
 	xargs -I@ service @ restart \
 	<<-'SERVICE'
@@ -53,33 +71,33 @@ exec bash -ex \
 	cut -d: -f6 |
 	xargs chown www-data -R
 	su www-data -c bash\ -ex <<-'WWW-DATA'
-		cd && rm -rf cms satis repo typo3 || exit 1
+		cd && rm -rf cms satis php typo3 || exit 1
 
 		# composer create-project typo3/cms-base-distribution . 8.7.2
-		[ -d cms ] || bash -ex <<-'TYPO3'
-			mkdir cms || exit 2
-			git clone https://github.com/TYPO3/minimal --branch 8.0 cms
-			composer update --prefer-dist --no-ansi --working-dir=cms
+		[ -d typo3 ] || bash -ex <<-'TYPO3'
+			mkdir typo3 || exit 2
+			git clone https://github.com/TYPO3/minimal --branch 8.0 typo3
+			composer update --prefer-dist --no-ansi --working-dir=typo3
 		TYPO3
-		[ -d satis ] || bash -ex <<-'SATIS'
-			mkdir satis || exit 3
-			git clone https://github.com/composer/satis satis
+		[ -d php ] || bash -ex <<-'SATIS'
+			mkdir php || exit 3
+			git clone https://github.com/composer/satis php
 			jq 'del(.["require-dev"])' \
-			< satis/composer.json |
-			sponge satis/composer.json
+			< php/composer.json |
+			sponge php/composer.json
 			composer update \
 				--prefer-dist \
 				--no-ansi \
 				--no-dev \
-				--working-dir=satis
+				--working-dir=php
 		SATIS
-		[ -d repo ] || bash -ex <<-'HTML'
-			mkdir repo || exit 4
-			cat > repo/satis.json <&5
-			php satis/bin/satis build repo/satis.json repo --no-ansi
+		[ -d satis ] || bash -ex <<-'HTML'
+			mkdir satis || exit 4
+			cat > satis/satis.json <&5
+			php php/bin/satis build satis/satis.json satis --no-ansi
 		HTML
-		[ -d typo3 ] || bash -ex <<-'TYPO3'
-			mkdir typo3 || exit 6
+		[ -d cms ] || bash -ex <<-'TYPO3'
+			mkdir cms || exit 6
 
 			# local satis repo requires version field 
 			<&6 \
@@ -87,7 +105,7 @@ exec bash -ex \
 			3<<-'FILTER' \
 			4<<-'JSON' \
 			jq --slurp --from-file /dev/fd/3 /dev/fd/4 - \
-			> typo3/composer.json
+			> cms/composer.json
 				.[1] * .[0]
 			FILTER
 				{
@@ -98,7 +116,7 @@ exec bash -ex \
 					},
 					{
 					  "type": "composer",
-					  "url": "http://127.0.0.1:8001/repo"
+					  "url": "http://127.0.0.1:8001/satis"
 					}
 				  ],
 				  "config": {
@@ -110,23 +128,13 @@ exec bash -ex \
 				--prefer-dist \
 				--no-ansi \
 				--verbose \
-				--working-dir=typo3
+				--working-dir=cms
 			
-			touch typo3/FIRST_INSTALL 
 		TYPO3
 	WWW-DATA
-	
-	mysql <<-'EOF'
-		DROP DATABASE IF exists typo3;
-		DROP USER IF exists typo3;
-		CREATE DATABASE typo3;
-		CREATE USER typo3 IDENTIFIED by 'strongpassword';
-		USE typo3;
-		GRANT ALL PRIVILEGES ON * TO 'typo3';
-	EOF
 BASH
 	{
-	  "name": "my/repo",
+	  "name": "lippydanger/jumpingcrab",
 	  "homepage": "http://127.0.0.1:8001",
 	  "repositories": [
 		{
@@ -201,7 +209,7 @@ MYREPO
 			"typo3/cms-sv": "^8.7.9"
 		}
 	}
-MINIMAL8
+CMS8
 	{
 		"name": "typo3/minimal",
 		"type": "metapackage",
@@ -237,4 +245,4 @@ MINIMAL8
 			"typo3/cms-recordlist": "9.5.*@dev"
 		}
 	}
-MINIMAL9
+CMS9
