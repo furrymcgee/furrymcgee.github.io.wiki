@@ -4,3 +4,6 @@
 [submodule "web/typo3"]
 	path = web/typo3
 	url = ./web/typo3
+[submodule "Qt"]
+	path = programming/qt
+	url = ./Qt/

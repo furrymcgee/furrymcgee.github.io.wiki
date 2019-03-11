@@ -14,10 +14,11 @@
 .Wiki
 [cols="3,5a"]
 |===
+|High Level Programming Languages
+|link:{http}/Cpp.html[C++], link:{http}/Java.html[Java], link:{http}/Qt.html[Qt]
+|link:{http}/C.html[C], link:{http}/Cpp.html[C++]
 |Command Interpreter
 |link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
-|High Level Programming Languages
-|link:{http}/Cpp.html[C++], link:{http}/Java.html[Java]
 |Markup Languages and Text Processors
 |link:{http}/AsciiDoc.html[AsciiDoc], link:{http}/XML.html[XML], link:{http}/Make.html[PDF]
 |Databases and Filesystems

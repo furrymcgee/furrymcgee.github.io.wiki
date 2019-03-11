@@ -1,0 +1,32 @@
+:http: .
+
+== Qt
+
+Qt is cross platform library for graphical user interfaces writen in C\+\+. It
+offers many classes for Databases, Network and Graphics. The C++ compilers are
+available for embedded devices. Native user interfaces is a strength of Qt
+compared to Java or Python.
+
+Many KDE software is based on Qt libraries. Other examples
+are lyx and qutebrowser software. The integrated development environments
+QtCreator and KDevelop a very good. A downside is the extra complexity
+introduced by the Meta Object Compiler. The Meta Object Compiler (Moc) is used
+to implement a Signal/Slot connection between QObjects. 
+
+
+=== Data Binding with Models and Views
+
+In Qt the GUI Widgets can be bound to abstract models. This separates the model
+from the view. The example shows an abstract model of XML data bound to a
+QTreeView. The XQueries can be replaced by SQL, REST or any other data model. 
+
+- link:{http}/cgit/qt/app[Source]
+
+.Image
+image::Qt.png[height=256]
+
+[source,cpp]
+.Controller
+----------------------------
+include::qt/app/XML.cpp[]
+----------------------------
