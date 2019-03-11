@@ -1,0 +1,31 @@
+<f:layout name="Layout1ColumnPage" />
+
+<f:section name="WholeContent">
+   <div id="whole-content">
+	  <f:format.raw>{contentNormal}</f:format.raw>
+   </div>
+</f:section>
+
+<f:section name="MainContent">
+   <div id="main-content">
+	  <f:format.htmlentitiesDecode>{contentNormal}</f:format.htmlentitiesDecode>
+   </div>
+</f:section>
+
+<f:section name="SideContent">
+   <div id="side-content">
+	  <f:format.htmlentitiesDecode>{contentRight}</f:format.htmlentitiesDecode>
+   </div>
+</f:section>
+
+<f:section name="PageHeader">
+   <div id="page-header">
+
+   </div>
+</f:section>
+
+<f:section name="PageFooter">
+   <div id="page-footer">
+	  <div id="footer-notice"> <p>This is the page footer area.</p> </div>
+   </div>
+</f:section>

@@ -1,0 +1,16 @@
+# https://stackoverflow.com/questions/40089735/typo3-how-can-i-wrap-an-iframe-rte-with-typoscript
+page = PAGE
+page.cssInline {
+	1 = FILE
+	1.file = typo3conf/ext/style.css
+}
+
+page.1 = TEMPLATE
+page.1 {
+template = FILE
+template.file = typo3conf/ext/Iframe.html
+subparts {
+IFRAME = TEXT
+IFRAME.value = <iframe src={$src} frameborder="0" allowfullscreen></iframe>
+}
+}
