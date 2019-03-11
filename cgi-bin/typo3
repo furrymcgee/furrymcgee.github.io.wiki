@@ -1,0 +1,4 @@
+#!/bin/sh
+shellinaboxd --cgi \
+--cert=/var/lib/shellinabox \
+--service=/:www-data:www-data:/var/www/html/scriptreplay/typo3:scriptreplay\ -ttimingfile\ typescript\ 10
