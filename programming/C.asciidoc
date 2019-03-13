@@ -1,0 +1,23 @@
+
+== C Programming Language
+It is a simple language with basic data structures. There are functions and
+pointers for abstraction. A program in C is close to the assembler and machine
+code. The C programming language is often used for operating systems. The Linux
+kernel, drivers, shells and programs with many system calls are preferably
+written in C. Applications with graphical user interface often use more complex
+languages with polymorphic types.
+
+=== Dynamic Libraries 
+
+The manpage ld-linux.8 describes the linux dynamic linker/loader.
+
+==== Example to trace SQLite with a dynamic library
+
+- http://www.faqs.org/docs/Linux-HOWTO/Program-Library-HOWTO.html#INIT-AND-CLEANUP
+- http://optumsoft.com/dangers-of-using-dlsym-with-rtld_next/
+
+[source,c]
+--------------
+include::sqlite3_trace.c[]
+--------------
+

@@ -15,7 +15,6 @@
 [cols="3,5a"]
 |===
 |High Level Programming Languages
-|link:{http}/Cpp.html[C++], link:{http}/Java.html[Java], link:{http}/Qt.html[Qt]
 |link:{http}/C.html[C], link:{http}/Cpp.html[C++]
 |Command Interpreter
 |link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
