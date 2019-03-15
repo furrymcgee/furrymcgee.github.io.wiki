@@ -27,9 +27,6 @@ APT
 curl https://packages.credativ.com/public/postgresql/aptly.key |
 apt-key add -
 
-# create application
-dpkg-reconfigure cockpit-ws
-
 # Install elephant-shed
 apt-get update
 DEBIAN_FRONTEND=noninteractive \
@@ -42,4 +39,8 @@ apt-get install postgresql-10
 # Every user in the group "elephant-shed" is allowed to login at the portal
 # Add all needed users to this group
 adduser postgres elephant-shed
+
+# aborting: unknown group 'cockpit-ws' in statoverride file
+[ -e /usr/lib/cockpit/cockpit-session ] &&
+dpkg-statoverride --remove /usr/lib/cockpit/cockpit-session
 

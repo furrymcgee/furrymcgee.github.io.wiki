@@ -125,6 +125,17 @@ include::mboxtotext.sh[]
 === GNU Bash
 
 This chapter is about Bash only features.
+Bash as lot of additional features.
+A limited set of variables reduces complexity.
+Names of current working directory are stored in $PWD, $OLDPWD.
+Subshell do not change the environment variables ie. $PWD and $OLDPWD.
+A problem is chdir with empty string.
+cd "" is equal to cd "$PWD".
+This does not exit cd "" || exit and is a bug in POSIX and bash!
+
+- http://pubs.opengroup.org/onlinepubs/9699919799/utilities/cd.html
+- https://groups.google.com/forum/#!msg/comp.unix.shell/J_5Wk84wO6w/xNiMUjrLCgAJ
+- https://lists.gnu.org/archive/html/bug-bash/2019-03/msg00081.html
 
 Process substitution
 --------------------

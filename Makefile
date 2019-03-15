@@ -6,3 +6,6 @@
 cgi-bin/%: makecgi.sh
 	sh -x $^ $$(basename $@)
 
+../scriptreplay/postgres/typescript:
+	#TMPDIR=/mnt/disk/tmp
+	bash -x makecgi.sh postgres

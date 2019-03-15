@@ -372,7 +372,7 @@ bash <<-'EOF'
 | while read; do
 		echo $REPLY
 		mkfs.btrfs $REPLY
-		cd $(mktemp -d) && cd -
+		cd -P "$(mktemp -d)" && cd - || exit 1
 		mount $REPLY $OLDPWD && cd -
 		btrfs subvolume create HEAD
 		btrfs subvolume snapshot -r HEAD $(date -Ih)

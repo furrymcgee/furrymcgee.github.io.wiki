@@ -3,7 +3,7 @@
 7<&$1 \
 0<<-'SETUP' \
 3<<-'APTINSTALL' \
-4<<-APTSOURCES \
+4<<-'APTSOURCES' \
 5<<-'PACKAGES' \
 6<<-'CGIBIN' \
 bash -ex
@@ -54,7 +54,7 @@ bash -ex
 	SCRIPT
 
 	# cgi
-	bash -esx <&6 7
+	bash -esx 7 <&6
 
 SETUP
 	# apt 
@@ -63,11 +63,11 @@ SETUP
 	wget --continue \
 		http://pkgmaster.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
 
-	dpkg --install devuan-keyring*
+	dpkg --install devuan-keyring* > /dev/null
 
 	cat > /etc/apt/sources.list <&4
 
-	apt-get update
+	apt-get --quiet update
 
 	# vim
 	cat > ~/.vimrc <<-'VIMRC'
@@ -77,19 +77,21 @@ SETUP
 	VIMRC
 
 	# set runlevel with runit-init
-	apt-get purge --yes --allow-remove-essential sysvinit-core &&
-	apt-get install --yes runit-init
-	update-alternatives --install /sbin/systemctl update-rc /usr/sbin/update-rc.d 50
+	apt-get purge --yes --quiet --allow-remove-essential sysvinit-core &&
+	apt-get install --yes --quiet runit-init
+	update-alternatives --install /sbin/systemctl update-rc /bin/true 50
+
+	# Setting up lxcfs (3.0.3-2) ...
+	# sed: can't read /etc/mtab: No such file or directory
+	# invoke-rc.d: initscript lxcfs, action "start" failed.
+	# https://www.debian.org/releases/wheezy/i386/release-notes/ch-information.en.html
+	invoke-rc.d checkroot.sh start
 
 	# install
 	DEBIAN_FRONTEND=noninteractive \
 	xargs apt-get install --yes --quiet <&5 \
 	# --target-release=t \
 	# --option=APT::Default-Release=ascii
-
-	# aborting: unknown group 'cockpit-ws' in statoverride file
-	[ ! -e /usr/lib/cockpit/cockpit-session ] ||
-	dpkg-statoverride --remove /usr/lib/cockpit/cockpit-session
 
 APTINSTALL
 	#deb ftp://localhost/debian ascii main
@@ -141,6 +143,7 @@ APTSOURCES
 	joe
 	kpartx
 	locales
+	lsb-core
 	lynx
 	makedev
 	man-db
@@ -154,6 +157,7 @@ APTSOURCES
 	strace
 	tmux
 	u-boot-tools
+	util-linux
 	usbutils
 	vifm
 	vim-nox

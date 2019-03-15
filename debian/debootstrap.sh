@@ -1,8 +1,8 @@
 #!/bin/bash
 # Devuan debootstrap and schroot
 
-test -d $TMPDIR || exit 1
-cd $(mktemp -d)
+# set -o physical
+cd -P "$(mktemp -d)" || exit 1
 
 apt-get install --yes debootstrap schroot fuseiso
 
@@ -12,7 +12,7 @@ wget --continue --no-check-certificate --directory-prefix=.. \
 
 fuseiso ../de*.iso .
 
-cd $(mktemp -d)
+cd -P "$(mktemp -d)" || exit 2
 chmod 755 .
 sed -i /etc/schroot/default/fstab \
 	-e /home\\\|tmp/s%^/%#/%
@@ -30,7 +30,7 @@ cat > /etc/schroot/chroot.d/schroot.conf <<-EOF
 	setup.fstab=default/fstab
 EOF
 
-bash -e <<-BASH
+bash -ex <<-BASH
 	debootstrap \
 		--no-check-gpg \
 		--exclude=$( paste -s -d, <<-'EXCLUDE'

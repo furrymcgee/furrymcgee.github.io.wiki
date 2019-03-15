@@ -195,7 +195,7 @@ SIGN
 
 		# read packages with filename
 		< /var/lib/apt/lists/deb.devuan.org_merged_dists_testing_main_binary-amd64_Packages \
-		bash -e <(cat <&8) |
+		bash -e <(<&8) |
 
 		# execute parallel apt-get
 		xargs --replace=@ --max-procs=$(nproc) sh -c '@'

@@ -1,6 +1,6 @@
 #!/bin/sh
 # argument $1 selects the application
-# example: time sudo TMPDIR=/mnt/disk/tmp bash -x makecgi.sh jenkins
+# example: time sudo TMPDIR=/mnt/disk/tmp bash -x makecgi.sh postgres
 0<<-'APPLICATION' \
 grep $1 |
 	shellinabox
@@ -20,7 +20,7 @@ do
 		--return \
 		--command=bash\ -x\ debian/$1.sh \
 		--timing=../scriptreplay/$1/timingfile \
-		../scriptreplay/$(printf %q $REPLY)/typescript
+		../scriptreplay/$(printf %q $REPLY)/typescript || exit 3
 
 	schroot -d/root -- tar cC /usr/lib cgi-bin |
 	tar vx
