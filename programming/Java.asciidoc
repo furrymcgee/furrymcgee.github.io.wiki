@@ -1,11 +1,9 @@
 :http: .
 == Java
 
-
 Java programs run in a virtual machine independent of the operating system. 
 
-=== Java, Gradle, Maven, Eclipse
+// === Java, Gradle, Maven, Eclipse
 
-link:{http}/Maven.html[Maven]
-
+include::../tools/Maven.asciidoc[]
 
