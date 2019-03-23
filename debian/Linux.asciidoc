@@ -1,0 +1,11 @@
+== Linux
+
+Linux is the kernel of many operation systems.
+The latest version v5.0 released in 2019. 
+
+.make
+[source,shell]
+--------------
+include::linux.sh[]
+--------------
+
