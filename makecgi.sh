@@ -10,6 +10,7 @@ grep $1 |
 	jitsi
 	typo3
 	postgres
+	android
 APPLICATION
 while read REPLY
 do
@@ -18,9 +19,9 @@ do
 
 	< /dev/null script \
 		--return \
-		--command=bash\ -x\ debian/$1.sh \
+		--command=bash\ -ex\ debian/$1.sh \
 		--timing=../scriptreplay/$1/timingfile \
-		../scriptreplay/$(printf %q $REPLY)/typescript || exit 3
+		../scriptreplay/$(/usr/bin/printf %q $REPLY)/typescript || exit 3
 
 	schroot -d/root -- tar cC /usr/lib cgi-bin |
 	tar vx

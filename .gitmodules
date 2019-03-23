@@ -7,3 +7,6 @@
 [submodule "Qt"]
 	path = programming/qt
 	url = ./Qt/
+[submodule "android"]
+	path = android
+	url = ./android

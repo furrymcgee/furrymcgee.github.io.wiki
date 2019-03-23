@@ -1,0 +1,88 @@
+== Android
+
+Debian has some packages for Android. During installation some components are
+downloaded from third party servers. The scripts installs the sdkmanager from
+google.
+
+.sdkmanager
+[source,shell]
+--------------
+include::install.sh[]
+--------------
+
+/////
+.android
+[source,shell]
+--------------
+
+# android studio and gradle
+# https://developer.android.com/studio/intro/update.html#download-with-gradle
+#// http://www.jianshu.com/p/7e904f9e4d23
+#buildscript {
+#  System.properties['com.android.build.gradle.overrideVersionCheck'] = 'true'
+#}
+# https://developer.android.com/studio/intro/update.html#download-with-gradle
+
+# https://lists.gnu.org/archive/html/bug-bash/2019-03/msg00076.html
+: xargs wget \
+        --quiet \
+        --continue \
+        --force-directories \
+        --no-host-directories \
+<<-'FILES'
+        https://dl.google.com/android/repository/addon.xml
+        https://dl.google.com/android/repository/addon2-1.xml
+        https://dl.google.com/android/repository/addons_list-1.xml
+        https://dl.google.com/android/repository/addons_list-2.xml
+        https://dl.google.com/android/repository/addons_list-3.xml
+        https://dl.google.com/android/repository/android_m2repository_r47.zip
+        https://dl.google.com/android/repository/cmake-3.6.4111459-linux-x86_64.zip
+        https://dl.google.com/android/repository/com.android.support.constraint-constraint-layout-1.0.2.zip
+        https://dl.google.com/android/repository/com.android.support.constraint-constraint-layout-solver-1.0.2.zip
+        https://dl.google.com/android/repository/extras/intel/addon2-1.xml
+        https://dl.google.com/android/repository/glass/addon2-1.xml
+        https://dl.google.com/android/repository/repository2-1.xml
+        https://dl.google.com/android/repository/sys-img.xml
+        https://dl.google.com/android/repository/sys-img/android-tv/sys-img2-1.xml
+        https://dl.google.com/android/repository/sys-img/android-wear-cn/sys-img2-1.xml
+        https://dl.google.com/android/repository/sys-img/android-wear/sys-img2-1.xml
+        https://dl.google.com/android/repository/sys-img/android/sys-img2-1.xml
+        https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-1.xml
+        https://dl.google.com/android/repository/sys-img/google_apis_playstore/sys-img2-1.xml
+FILES
+
+
+# download android files
+while read; do
+    wget \
+                --quiet \
+                --continue \
+                --recursive \
+                --execute=robots=off \
+                --no-host-directories \
+        $REPLY
+done <<-'REPO'
+        # mirrors from debian source
+        apt showsrc google-android-ndk-installer |
+        grep Browser |
+        cut -f 2 -d' ' |
+        head -n 1 |
+        xargs -I @ wget \
+                --quiet \
+                --output-document=- \
+                @/plain/source-packages/google-android-ndk-installer/debian/templates |
+        grep Choices |
+        cut -d: -f2- |
+        tr , \\n |
+        sed 's%$%/android/repository%'
+REPO
+
+# urls in android/cache.sdkinf
+grep '^URL=' .android/cache/sdkinf*xml | cut -d= -f2
+
+# urls in android/cache/sdkbin
+find .android/cache/sdkbin*xml |
+xargs -I @ xqilla -i @ <( echo './/*[local-name()="url"]/string()' ) |
+sed s%^%$REPLY/%
+--------------
+/////
