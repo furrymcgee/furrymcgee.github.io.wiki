@@ -113,7 +113,6 @@ local $_ = do {
 In dlang pure functions can also use local variables.
 The concept of pipes connecting processes is suggested by Doug McIlroy at Bell Labs. In Perl the same concept is seen in the default variable $_.
 
-- https://www.bell-labs.com/usr/dmr/www/mdmpipe.html
 - https://www.bell-labs.com/usr/dmr/www/hist.html#pipes
 - http://xahlee.info/comp/unix_pipes_and_functional_lang.html
 - https://dlang.org/spec/function.html#pure-functions

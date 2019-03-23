@@ -1,0 +1,9 @@
+== GNU
+
+The GNU project started 1984 to create free software.
+There are gcc, bash, make and coreutils for example.
+GNU is not Unix. It was heavily inspired by Unix.
+The GNU coreutils work according to the Unix philosophy.
+
+- https://www.bell-labs.com/usr/dmr/www/mdmpipe.html
+
