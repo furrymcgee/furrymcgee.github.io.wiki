@@ -1,5 +1,9 @@
 :http: .
 
+== Sites
+
+The following Websites are hosted on this domain.
+
 .Sites
 [cols="3,5a"]
 |===
@@ -9,13 +13,19 @@
 |link:{http}/cms[TYPO3]
 |PHP Composer Repository
 |link:{http}/satis[Satis]
+|Haskell Blog
+|link:{http}/blog[Hakyll]
 |===
 
-.Wiki
+== Topics
+
+Some ideas on different computer programming topics.
+
+.Topics
 [cols="3,5a"]
 |===
 |High Level Programming Languages
-|link:{http}/C.html[C], link:{http}/Cpp.html[C++], link:{http}/Java.html[Java] 
+|link:{http}/C.html[C], link:{http}/Cpp.html[C++], link:{http}/Java.html[Java], link:{http}/Haskell.html[Haskell]  
 |Command Interpreter
 |link:{http}/Bash.html[Bash], link:{http}/Perl.html[Perl]
 |Markup Languages and Text Processors
