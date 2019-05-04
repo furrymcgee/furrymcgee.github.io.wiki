@@ -115,7 +115,7 @@ CAT
 TEXT
 -----------
 
-The nect example uses a here document in bash script with perl
+The next example uses a here document in bash script with perl
 
 [source,sh]
 -----------

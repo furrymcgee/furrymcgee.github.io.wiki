@@ -63,6 +63,7 @@ apt install \
 	debian-maintainers \
 	manpages-dev \
 
+# /var/lib/apt/lists/deb.debian.org_debian_dists_stable_main_binary-amd64_Packages
 debtags grep devel::editor 2>&- | tagcoll related -d 11 emacs
 debtags cat | tagcoll implications
 debtags cat | tagcoll reverse | cut -f 1 -d ' ' | grep role::
@@ -90,8 +91,6 @@ aptitude search ~sutils
 view /usr/share/tasksel/descs/debian-tasks.desc
 < *dists_stable_main*Packages grep-dctrl --field=Depends tasksel --show-field=Package,Section,Tag,Maintainer
 --------------
-
-
 
 == Netboot and preseed
 

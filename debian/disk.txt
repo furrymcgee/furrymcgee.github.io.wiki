@@ -1,0 +1,12 @@
+# see also debian packages live-build and open-infrastructure-system-build
+    else
+        #TODO: new variable $CODENAME
+        mkdir -p "$TEMPLATE"/.disk
+        echo -e "#define DISKNAME  $NAME \"CODENAME\" - "\
+                "Release $ARCH\n#define TYPE binary\n#define TYPEbinary "\
+                "1\n#define ARCH $ARCH\n#define ARCH$ARCH 1\n#define "\
+                "DISKNUM 1\n#define DISKNUM1 1\n#define TOTALNUM 0\n#define "\
+                "TOTALNUM0 1\n" > "$IMAGEDIR"/README.diskdefines
+    touch "$TEMPLATE"/.disk/base_installable
+    echo "dvd/single" > "$TEMPLATE"/.disk/cd_type
+    fi
