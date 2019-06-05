@@ -7,7 +7,7 @@ cd -P "$(mktemp -d)" || exit 1
 apt-get install --yes debootstrap schroot fuseiso
 
 locate devuan_ascii_2.0.0_amd64_cd-1.iso |
-xargs -I@ -r cp -av @ ..
+xargs -I@ -r cp -avu @ ..
 wget --continue --no-check-certificate --directory-prefix=.. \
 	ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# ftp://mirror.leaseweb.com/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso

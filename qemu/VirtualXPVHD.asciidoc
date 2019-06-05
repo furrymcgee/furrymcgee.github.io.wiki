@@ -3,3 +3,9 @@
 -----
 include::VirtualXPVHD.sh[]
 -----
+
+# NET command
+net view \\SAMBA
+net user Administrator Administrator
+net use X: \\SAMBA\pub
+net

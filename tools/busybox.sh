@@ -80,6 +80,7 @@ SED
 	# init
 	haveged && sleep 2
 	busybox --install -s
+	test -d /usr/lib/jvm/default-java &&
 	stow --dir=/usr/lib/jvm/default-java --target=/usr/bin bin
 
 	echo /var/spool/cron/atjobs/.SEQ |
@@ -97,29 +98,45 @@ SED
 	udhcpc eth0
 	ln -sf /usr/share/zoneinfo/UTC /etc/localtime
 
+	mkdir /mnt
 	cp /usr/share/samba/smb.conf /etc/samba/smb.conf -av
 	cat >> /etc/samba/smb.conf <<-'SMB'
-		[pub]
+		[share]
 			comment = Some useful files
 			read only = no
-			path = /tmp
+			path = /mnt
 			guest ok = yes
 			browsable = yes
 			guest account = nobody
 			guest only = yes
 	SMB
 
+	# renew dhcp after login
+	cat > /root/.profile <<-'RUNLEVEL'
+		#!/bin/sh
+		udhcpc eth0
+	RUNLEVEL
+
+	chmod +x /sbin/runlevel
+
+	# invoke-rc.d runlevel see runit-init
+	cat > /sbin/runlevel <<-'RUNLEVEL'
+		#!/bin/sh
+		exec printf 'N 2'
+	RUNLEVEL
+
+	chmod +x /sbin/runlevel
+
 	# https://busybox.net/FAQ.html#job_control
 	cat > /etc/init.d/rcS <<-'RUN'
 		DEBIAN_FRONTEND=noninteractive \
 		pam-auth-update --package --force
-		# /etc/init.d/vsftpd start
-		# /etc/init.d/nmbd start
-		# /etc/init.d/smbd start
-		# /etc/init.d/samba-ad-dc start
-		# /etc/init.d/atd start
-		# /etc/init.d/jenkins start
-		# /etc/init.d/atd start
+		invoke-rc.d --force vsftpd start
+		invoke-rc.d --force nmbd start
+		invoke-rc.d --force smbd start
+		invoke-rc.d --force samba-ad-dc start
+		# invoke-rc.d --force atd start
+		# invoke-rc.d --force jenkins start
 	RUN
 
 	chmod +x /etc/init.d/rcS
@@ -160,6 +177,7 @@ JENKINS
 	while true
 	do 
 		lkvm run \
+			-n \
 			-k appliance.d/kernel \
 			-i appliance.d/initrd \
 			-d appliance.d/root \

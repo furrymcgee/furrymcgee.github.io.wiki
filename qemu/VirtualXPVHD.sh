@@ -1,5 +1,10 @@
 #!/bin/bash
 
+: apt install p7zip-full libguestfs-tools locate
+
+cd -P "$(mktemp -d)"
+cp -avu "$(locate WindowsXPMode_en-us.exe)" .
+
 # Extract the raw image
 7za x WindowsXPMode_en-us.exe
 7za x sources/xpm
@@ -11,6 +16,30 @@ cabextract -F pciide.sys driver.cab
 virt-copy-in -a windows.raw pciide.sys /WINDOWS/system32/drivers/
 
 # Modify registry for qemu 
+: sed -e 's,CurrentControlSet,ControlSet001,' <<-'SED' | \
+	virt-win-reg --merge windows.raw
+	Windows Registry Editor Version 5.00
+
+	[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer]
+	"NoWindowsUpdate"=dword:00000000
+SED
+
+sed -e 's,CurrentControlSet,ControlSet001,' <<-'SED' | \
+	virt-win-reg --merge windows.raw
+	Windows Registry Editor Version 5.00
+
+	[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce]
+	"Password"="net user Administrator Administrator"
+
+	[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile]
+	"EnableFirewall"=dword:00000000
+
+	[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\TlntSvr]
+	"Type"=dword:00000010
+	"Start"=dword:00000002
+	"DisplayName"="Telnet"
+	"ObjectName"="LocalSystem"
+SED
 sed -e 's,CurrentControlSet,ControlSet001,' <<-'SED' | \
 	virt-win-reg --merge windows.raw
 	Windows Registry Editor Version 5.00
@@ -188,3 +217,7 @@ qemu-img convert -f raw -O qcow2 windows.raw VirtualXPVHD
 qemu-img snapshot VirtualXPVHD -c VirtualXPVHD
 
 find -! -name VirtualXPVHD -delete
+
+mv VirtualXPVHD ..
+cd -
+rmdir $OLDPWD
