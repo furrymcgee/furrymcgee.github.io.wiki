@@ -10,6 +10,12 @@ google.
 include::install.sh[]
 --------------
 
+.Makefile
+[source,shell]
+--------------
+include::Makefile[]
+--------------
+
 /////
 .android
 [source,shell]

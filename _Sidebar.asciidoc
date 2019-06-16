@@ -33,7 +33,7 @@ Some ideas on different computer programming topics.
 |Databases and Filesystems
 |link:{http}/SQLite.html[SQLite], link:{http}/Samba.html[Samba]
 |Operating Systems
-|link:{http}/GNU.html[GNU], link:{http}/Linux.html[Linux], link:{http}/Debian.html[Debian], link:{http}/Devuan.html[Devuan], link:{http}/SUSE.html[openSUSE]
+|link:{http}/GNU.html[GNU], link:{http}/Linux.html[Linux], link:{http}/Debian.html[Debian], link:{http}/Devuan.html[Devuan], link:{http}/SUSE.html[openSUSE], link:{http}/Android.html[Android]
 |Software Development Tools
 |link:{http}/Make.html[Make], link:{http}/Git.html[Git], link:{http}/Jenkins.html[Jenkins], link:{http}/Qt.html[Qt], link:{http}/QEMU.html[QEMU] 
 |Web Frontends
