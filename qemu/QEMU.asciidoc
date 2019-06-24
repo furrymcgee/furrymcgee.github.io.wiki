@@ -496,4 +496,10 @@ mount -t 9p -o trans=virtio hostfs /mnt/ -oversion=9p2000.L
 
 # Wine
 apt install wine winetricks
-winetricks wsh57 vcrun6
+# vcrun6 vb6run
+# winetricks wsh57 wscript.exe=native cscript.exe=native
+# https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=701871
+WINETRICKS_DOWNLOADER=curl winetricks wsh57 msxml6 mdac28 dotnet40
+cat > .curlrc <<-'CURLRC'
+	insecure
+CURLRC

@@ -117,14 +117,11 @@ SED
 		udhcpc eth0
 	RUNLEVEL
 
-	chmod +x /sbin/runlevel
-
 	# invoke-rc.d runlevel see runit-init
 	cat > /sbin/runlevel <<-'RUNLEVEL'
 		#!/bin/sh
 		exec printf 'N 2'
 	RUNLEVEL
-
 	chmod +x /sbin/runlevel
 
 	# https://busybox.net/FAQ.html#job_control
@@ -170,6 +167,7 @@ SED
 		::shutdown:/bin/umount -a -r
 		::shutdown:/sbin/swapoff -a
 	INITTAB
+	update-alternatives --install /usr/bin/wine wine /usr/bin/wine-stable 50
 
 	echo Welcome to supermin!
 	exec busybox init
@@ -193,8 +191,8 @@ LKVM
 		--assume-yes \
 		--option='Acquire::http::AllowRedirect=true' \
 		--option='APT::Get::Download-Only=false' \
-		at bash dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged || exit 1
+		at bash curl dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
 
-	supermin --verbose --prepare --use-installed -o supermin.d at busybox mount bash dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged || exit 1
+	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
 
 APPLIANCE

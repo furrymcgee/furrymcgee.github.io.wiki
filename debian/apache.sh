@@ -78,7 +78,7 @@ SETUP
 
 	# set runlevel with runit-init
 	apt-get purge --yes --quiet --allow-remove-essential sysvinit-core &&
-	apt-get install --yes --quiet runit
+	apt-get install --yes --quiet runit-init
 	update-alternatives --install /sbin/systemctl update-rc /bin/true 50
 
 	# Setting up lxcfs (3.0.3-2) ...
@@ -105,9 +105,9 @@ APTINSTALL
 	#deb-src http://pkgmaster.devuan.org/merged ascii main
 	#deb-src http://pkgmaster.devuan.org/merged testing main
 	#deb-src http://pkgmaster.devuan.org/merged unstable main
-	deb http://pkgmaster.devuan.org/merged stable main contrib
-	#deb http://pkgmaster.devuan.org/merged testing main contrib
-	#deb http://pkgmaster.devuan.org/merged unstable main
+	#deb http://pkgmaster.devuan.org/merged stable main contrib
+	#deb http://pkgmaster.devuan.org/merged testing main
+	deb [arch=i386] http://pkgmaster.devuan.org/merged unstable main contrib
 APTSOURCES
 	alsa-utils
 	apache2
@@ -143,7 +143,6 @@ APTSOURCES
 	joe
 	kpartx
 	locales
-	lsb-core
 	lynx
 	makedev
 	man-db
