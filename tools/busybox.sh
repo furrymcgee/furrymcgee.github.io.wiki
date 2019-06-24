@@ -7,7 +7,7 @@
 0<<-'BASH' \
 3<&0 \
 7<<-'SED' \
-5<<-'JENKINS' \
+5<<-'INIT' \
 6<<-'LKVM' \
 8<<-'APPLIANCE' \
 bash -ex
@@ -173,10 +173,10 @@ SED
 
 	echo Welcome to supermin!
 	exec busybox init
-JENKINS
+INIT
 	while true
 	do 
-		lkvm run \
+		lkvm run --9p /mnt hostfs \
 			-n \
 			-k appliance.d/kernel \
 			-i appliance.d/initrd \

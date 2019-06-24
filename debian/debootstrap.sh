@@ -6,10 +6,12 @@ cd -P "$(mktemp -d)" || exit 1
 
 apt-get install --yes debootstrap schroot fuseiso
 
-locate devuan_ascii_2.0.0_amd64_cd-1.iso |
-xargs -I@ -r cp -avu @ ..
+locate devuan_ascii_2.0.0_i386_cd-1.iso |
+xargs -r -I@ cp -avu @ ..
+
 wget --continue --no-check-certificate --directory-prefix=.. \
-	ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
+	ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_i386_cd-1.iso
+	# ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# ftp://mirror.leaseweb.com/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso
 
@@ -35,6 +37,7 @@ EOF
 
 bash -ex <<-BASH
 	debootstrap \
+		--arch=i386 \
 		--no-check-gpg \
 		--exclude=$( paste -s -d, <<-'EXCLUDE'
 				libsystemd0
@@ -66,7 +69,7 @@ bash -ex <<-BASH
 			#testing . http://deb.devuan.org/merged
 
 	cp -a /lib/modules lib/
-	cp -a /boot/vmlinuz-*-amd64 boot/
+	cp -a /boot/vmlinuz-* boot/
 	# debootstrap --keyring=/usr/share/keyrings/archive-keyring.gpg --no-check-gpg sid . file:///var/cache/apt/debian
 	cp -av ../de*iso tmp
 BASH

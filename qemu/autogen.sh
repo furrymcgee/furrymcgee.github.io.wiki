@@ -15,8 +15,8 @@
 # Following commands will install cygwin/sshd:
 # net use z: \\samba\share
 # z:\cygwin-auto-install\cygwin-install.bat
-# c:\cygwin\bin\bash -l -c "ssh-host-config --yes"
-# net start sshd
+# c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
+# exit
 
 cd -P "$(mktemp -d)"
 
@@ -47,23 +47,23 @@ sysconf_DATA = README
 	tmux new-window \
 		'xtigervncviewer localhost ; tmux wait -S vnc'
 # Please accept EULA in the VNC client
-	tmux wait vnc
+	tmux wait vnc # Please accept EULA and shutdown in vnc session
 	tmux send-keys -t:1 system_reset Enter
 	brctl addif br0 tap1
+	sysctl net.ipv4.ip_forward=1
 	sleep 60
 	make check RUNTESTFLAGS=--target_board\ telnet || read
 	tmux new-window \
 		"telnet -l Administrator ${VNC} ; tmux wait -S telnet"
 # Install cygwin/sshd here as described 
-	tmux wait telnet
+	tmux wait telnet # Please install cygwin sshd in telnet
 	ssh-keygen -R "192.168.33.152"; 
 	ssh-keyscan -t rsa "192.168.33.152" >> ~/.ssh/known_hosts
 	make check RUNTESTFLAGS=--target_board\ ssh || read
 	tmux new-window \
 		"ssh Administrator@${VNC} ; tmux wait -S ssh"
-# Do stuff ...
-	tmux wait ssh
-	tmux wait qemu
+	tmux wait ssh # Use SSH login with cygwin shell
+	tmux wait qemu # Quit QEMU
 MAKE
 
 cat > NEWS <<-'NEWS'

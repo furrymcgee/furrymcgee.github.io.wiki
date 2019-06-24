@@ -20,7 +20,7 @@ SULOGIN
 	bash -x <&6
 
 	# install packages
-	schroot -d/root <&7 -- bash -s 5
+	schroot -d/root <&7 -- bash -exs 5
 
 	# install supermin
 	schroot -d/root <&8
