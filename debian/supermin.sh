@@ -22,8 +22,10 @@ SULOGIN
 	# install packages
 	schroot -d/root <&7 -- bash -exs 5
 
+	schroot --all-sessions --end-session || exit 2
+
 	# install supermin
-	schroot -d/root <&8
+	schroot -v -d/root <&8 || exit 5
 
 	# start
 	exec schroot -d/root <&9

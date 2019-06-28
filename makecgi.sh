@@ -1,6 +1,6 @@
 #!/bin/sh
 # argument $1 selects the application
-# example: time sudo TMPDIR=/mnt/disk/tmp bash -x makecgi.sh postgres
+# example: time sudo TMPDIR=/mnt/disk/tmp bash -x makecgi.sh supermin
 0<<-'APPLICATION' \
 grep $1 |
 	shellinabox
@@ -23,6 +23,5 @@ do
 		--timing=../scriptreplay/$1/timingfile \
 		../scriptreplay/$(/usr/bin/printf %q $REPLY)/typescript || exit 3
 
-	schroot -d/root -- tar cC /usr/lib cgi-bin |
-	tar vx
+	schroot -d/root -- tar cC /usr/lib cgi-bin | tar vx
 done 

@@ -503,3 +503,4 @@ WINETRICKS_DOWNLOADER=curl winetricks wsh57 msxml6 mdac28 dotnet40
 cat > .curlrc <<-'CURLRC'
 	insecure
 CURLRC
+apt install crossbuild-essential-i386

@@ -92,6 +92,8 @@ SETUP
 	xargs apt-get install --yes --quiet <&5 \
 	# --target-release=t \
 	# --option=APT::Default-Release=ascii
+	find /etc/init.d/{smbd,nmbd,vsftpd,cron,apache2,atd} -type f |
+	xargs -I@ sh @ stop
 
 APTINSTALL
 	#deb ftp://localhost/debian ascii main
@@ -168,48 +170,48 @@ PACKAGES
 	#!/bin/sh
 
 	# shellinabox user
-	[ -d /var/lib/shellinabox ] || {
-		mkdir /var/lib/shellinabox
-		chown shellinabox:shellinabox /var/lib/shellinabox
+ [ -d /var/lib/shellinabox ] || {
+ mkdir /var/lib/shellinabox
+ chown shellinabox:shellinabox /var/lib/shellinabox
 
-		[ -r /etc/letsencrypt/live/$(hostname)/privkey.pem ] &&
-		[ -r /etc/letsencrypt/live/$(hostname)/fullchain.pem ] &&
-		cat \
-			/etc/letsencrypt/live/$(hostname)/privkey.pem \
-			/etc/letsencrypt/live/$(hostname)/fullchain.pem \
-		> /var/lib/shellinabox/certificate-$(hostname).pem
-	}
+ [ -r /etc/letsencrypt/live/$(hostname)/privkey.pem ] &&
+ [ -r /etc/letsencrypt/live/$(hostname)/fullchain.pem ] &&
+ cat \
+ /etc/letsencrypt/live/$(hostname)/privkey.pem \
+ /etc/letsencrypt/live/$(hostname)/fullchain.pem \
+ > /var/lib/shellinabox/certificate-$(hostname).pem
+ }
 
-	# serve-cgi-bin enabled by default
-	: cat > /etc/apache2/conf-available/shellinabox.conf  \
-	<<-'HTTPD'
-		<Directory "/usr/lib/cgi-bin">
-			Options ExecCGI
-			SetHandler cgi-script
-		</Directory>
-	HTTPD
+ # serve-cgi-bin enabled by default
+ : cat > /etc/apache2/conf-available/shellinabox.conf  \
+ <<-'HTTPD'
+ <Directory "/usr/lib/cgi-bin">
+ Options ExecCGI
+ SetHandler cgi-script
+ </Directory>
+ HTTPD
 
-	# read basename $REPLY from stdin
-	while read <&$1
-	do
-		0<<-'BASH' \
-		6<<-'SERVICE' \
-		5<<-'SEDSCRIPT' \
-		bash -sx $(printf %q $(basename $REPLY))
-			[ -d /var/www/html/$1 ] || {
-				mkdir /var/www/html/$1
-				sed -f <(xargs <&5 -0 -I@ printf @ $1) <&6 \
-					> /usr/lib/cgi-bin/$1
-				chown www-data /usr/lib/cgi-bin/$1
-				chmod +x /usr/lib/cgi-bin/$1
-			}
-		BASH
-			#!/bin/sh
-			shellinaboxd --cgi \
-				--cert=/var/lib/shellinabox \
-				--service=/:www-data:www-data:/var/www/html:top
-		SERVICE
-			/--service/s^=.*^=/:www-data:www-data:/var/www/html/scriptreplay/%s:scriptreplay\\\\\ -ttimingfile\\\\\ typescript\\\\\ 10^
-		SEDSCRIPT
-	done <&$1
+ # read basename $REPLY from stdin
+ while read <&$1
+ do
+ 0<<-'BASH' \
+ 6<<-'SERVICE' \
+ 5<<-'SEDSCRIPT' \
+ bash -sx $(printf %q $(basename $REPLY))
+ [ -d /var/www/html/$1 ] || {
+ mkdir /var/www/html/$1
+ sed -f <(xargs <&5 -0 -I@ printf @ $1) <&6 \
+ > /usr/lib/cgi-bin/$1
+ chown www-data /usr/lib/cgi-bin/$1
+ chmod +x /usr/lib/cgi-bin/$1
+ }
+ BASH
+ #!/bin/sh
+ shellinaboxd --cgi \
+ --cert=/var/lib/shellinabox \
+ --service=/:www-data:www-data:/var/www/html:top
+ SERVICE
+ /--service/s^=.*^=/:www-data:www-data:/var/www/html/scriptreplay/%s:scriptreplay\\\\\ -ttimingfile\\\\\ typescript\\\\\ 10^
+ SEDSCRIPT
+ done <&$1
 CGIBIN

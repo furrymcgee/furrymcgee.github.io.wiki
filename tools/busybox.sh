@@ -193,6 +193,8 @@ LKVM
 		--option='APT::Get::Download-Only=false' \
 		at bash curl dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
 
-	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
+	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 7
 
+	find /etc/init.d/{cron,exim4,dbus-daemon,haveged,elogind,smbd,nmbd,vsftpd,cron,apache2,atd} -type f |
+    xargs -I@ sh @ stop
 APPLIANCE
