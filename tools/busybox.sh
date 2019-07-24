@@ -174,7 +174,7 @@ SED
 INIT
 	while true
 	do 
-		lkvm run --9p /mnt hostfs \
+		lkvm run --9p /mnt,hostfs \
 			-n \
 			-k appliance.d/kernel \
 			-i appliance.d/initrd \

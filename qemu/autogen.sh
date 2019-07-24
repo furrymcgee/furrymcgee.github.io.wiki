@@ -120,7 +120,7 @@ mkdir testsuite
 cat > testsuite/Makefile.am <<'AUTOMAKE'
 AUTOMAKE_OPTIONS = dejagnu
 DEJATOOL = $(PACKAGE) # qemu-test
-AM_RUNTESTFLAGS = # --target_board telnet
+AM_RUNTESTFLAGS = --target_board telnet
 AUTOMAKE
 
 mkdir testsuite/qemu-test.test
