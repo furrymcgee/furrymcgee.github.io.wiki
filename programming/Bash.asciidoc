@@ -245,7 +245,8 @@ bash <<-'EOF'
         exec 5<&${COPROC[0]}- 6<&${COPROC[1]}-
         tee >(cat >&4) > >(cat >&6) &
         exec 4>&- 6>&-
-        join -j2 <(sort <&3) <(sort <&5)
+        join -j2 <(sort <&3) <(sort <&5) &
+		wait
     }
 EOF
 ------
@@ -282,19 +283,25 @@ The tee process can be used to duplicate input but multiple process may conflict
 
 [source,sh]
 ------
-bash
-	# tee >(nl) > >(nl)
-    <&3 nl |
-    {
-        coproc { cat; }
-        exec 3<&${COPROC[0]}- 4<&${COPROC[1]}-
-        coproc { cat; }
-        exec 5<&${COPROC[0]}- 6<&${COPROC[1]}-
-        tee >(nl >&4) > >(nl >&6) &
-        exec 4>&- 6>&-
-        cat <(<&3 cat) <(<&5 cat)
-    } | grep '     1'
-BASH
+#!/bin/bash
+# https://stackoverflow.com/a/43906764
+# Do you think the following code solves the problem?
+# The join or paste print expected results. But cat or tac will block the process.
+# Can you explain why join/paste finish the process where cat/tac block?
+# ii  bash           4.4-5        amd64        GNU Bourne Again SHell
+# ii  coreutils      8.26-3       amd64        GNU core utilities
+seq 1000000 |
+{
+	coproc { cat; } && exec 3<&${COPROC[0]}- 4<&${COPROC[1]}-
+	coproc { cat; } && exec 5<&${COPROC[0]}- 6<&${COPROC[1]}-
+	tee >(cat >&4) > >(cat >&6) & exec 4>&- 6>&-
+
+	join <(cat <&3) <(cat<&5)    # GOOD
+	# paste <(cat <&3) <(cat<&5) # GOOD
+	# cat <(cat <&3) <(cat<&5)   # BAD
+	# tac <(cat <&3) <(cat<&5)   # BAD
+	wait
+}
 ------
 
 
