@@ -1,17 +1,7 @@
 apt source dwww swish++ doc-base publib sensible-utils
 
-REQUEST_METHOD=GET PATH_INFO= QUERY_STRING='search=cygport&programsubmit=Search&searchtype=d' perl -T /srv/www/cgi-bin/dwww
-
-/usr/bin/search --config-file=/usr/share/dwww/swish++.conf --index-file=/var/cache/dwww/dwww.swish++.index --skip-results=0 -m 50 -- cygport
-
 # Wine with X11 forwarding
 apt install wine32
-
-# Configure httpd and cron service
-# cygserver-config
-# cron-config
-
-cygrunsrv -I apache2 -p /usr/sbin/httpd
 
 sed \
 	-i /etc/httpd/conf/httpd.conf \
@@ -20,7 +10,13 @@ sed \
 	-e /cgi_module/s/#//
 
 
-cygrunsrv.exe -I apache2 -p /usr/sbin/httpd -x /var/run/httpd/httpd.pid -a -X
+# Configure httpd and cron service (failed to create proxy mutex)
+cygserver-config --yes --debug
+# cron-config
+
+cygrunsrv.exe -I apache2 -p /usr/sbin/httpd -a -DONE_PROCESS
+cygrunsrv -S cygserver
+cygrunsrv -S apache2
 
 mkdir /etc/apache2/conf-enabled
 ln -s /etc/apache2/conf-{available,enabled}/dwww.conf
@@ -115,6 +111,9 @@ sh <<-'CPAN'
 	cpan File::NCopy YAML::Tiny UUID
 CPAN
 
+REQUEST_METHOD=GET PATH_INFO= QUERY_STRING='search=cygport&programsubmit=Search&searchtype=d' perl -T /srv/www/cgi-bin/dwww
+
+/usr/bin/search --config-file=/usr/share/dwww/swish++.conf --index-file=/var/cache/dwww/dwww.swish++.index --skip-results=0 -m 50 -- cygport
 /usr/sbin/dwww-build
 /usr/sbin/dwww-build-menu
 /usr/sbin/dwww-refresh-cache

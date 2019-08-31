@@ -18,6 +18,10 @@
 # c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
 
+# mount //samba/share /mnt -o noacl
+# git submodule foreach git config --local core.fileMode false
+# cat <<<gitdir:\ /mnt/cygwin-dwww/.git > .git
+
 cd -P "$(mktemp -d)"
 
 cat > Makefile.am <<'MAKE'
