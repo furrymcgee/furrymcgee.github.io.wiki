@@ -1,25 +1,10 @@
 apt source dwww swish++ doc-base publib sensible-utils
+git config --global core.fileMode false
 
 # Wine with X11 forwarding
 apt install wine32
 
-sed \
-	-i /etc/httpd/conf/httpd.conf \
-	-e /#ServerName/aServerName\ 192.168.33.152 \
-	-e /slotmem_shm_module/s/^#// \
-	-e /cgi_module/s/#//
-
-
-# Configure httpd and cron service (failed to create proxy mutex)
-cygserver-config --yes --debug
-# cron-config
-
-cygrunsrv.exe -I apache2 -p /usr/sbin/httpd -a -DONE_PROCESS
-cygrunsrv -S cygserver
-cygrunsrv -S apache2
-
-mkdir /etc/apache2/conf-enabled
-ln -s /etc/apache2/conf-{available,enabled}/dwww.conf
+make install
 
 mkdir /var/lib/doc-base/documents
 cat > /etc/doc-base/documents/cygport <<-'EOF'
@@ -107,18 +92,51 @@ cat > .cpan/CPAN/MyConfig.pm <<-'CPAN'
 	__END__
 CPAN
 
-sh <<-'CPAN'
-	cpan File::NCopy YAML::Tiny UUID
-CPAN
-
-REQUEST_METHOD=GET PATH_INFO= QUERY_STRING='search=cygport&programsubmit=Search&searchtype=d' perl -T /srv/www/cgi-bin/dwww
-
-/usr/bin/search --config-file=/usr/share/dwww/swish++.conf --index-file=/var/cache/dwww/dwww.swish++.index --skip-results=0 -m 50 -- cygport
-/usr/sbin/dwww-build
-/usr/sbin/dwww-build-menu
-/usr/sbin/dwww-refresh-cache
-/usr/sbin/dwww-index++ -f -v -- -v4
-/usr/sbin/install-docs -s cygport
 
 /usr/bin/install -m 644 www_example/search.cgi /srv/www/cgi-bin/
 /usr/bin/install -m 644 www_example/search.html /srv/www/htdocs/
+/usr/sbin/dwww-index++ -f -v -- -v4
+/usr/sbin/dwww-convert application/pdf /mnt/doc/Nordmann\ Brochure.pdf
+
+curl http://192.168.33.152/cgi-bin/dwww/mnt/doc/Nordmann%20Brochure.pdf
+curl http://192.168.33.152/cgi-bin/dwww/mnt/doc/Nordmann%20Brochure.pdf?type=application/pdf
+REQUEST_METHOD=GET PATH_INFO= QUERY_STRING='search=doc/toolmonitor&searchtype=b' perl -T /srv/www/cgi-bin/dwww
+REQUEST_METHOD=GET PATH_INFO= QUERY_STRING='path_info=/mnt/doc/TechnischeDaten_Tool_Monitor_SEM-MODUL-e.pdf' perl -T /srv/www/cgi-bin/dwww
+REQUEST_METHOD=GET PATH_INFO= QUERY_STRING='type=application/pdf&path_info=/mnt/doc/TechnischeDaten_Tool_Monitor_SEM-MODUL-e.pdf' perl -T /srv/www/cgi-bin/dwww > /dev/null
+REQUEST_METHOD=GET PATH_INFO=/mnt/doc/TechnischeDaten_Tool_Monitor_SEM-MODUL-e.pdf QUERY_STRING='type=application/pdf' perl -T /srv/www/cgi-bin/dwww
+
+perl <<-"EOF"
+	#!/bin/perl
+	use Debian::DocBase::Document;
+	use Debian::DocBase::DocBaseFile;
+	use Debian::DocBase::DB;
+	use Debian::Dwww::DocBase;
+	use Data::Dumper;
+         
+	my ($location, $fmt)=qw(. html);
+    print grep /$location/, glob(&ParseDocBaseFile("/var/lib/doc-base/documents/" .
+            Debian::DocBase::DocBaseFile::GetDocIdFromRegisteredFile 
+            (
+                (Debian::DocBase::DocBaseFile::GetAllDocBaseFiles())[-1]
+            )
+        )->{'formats'}->{$fmt}->{'files'});
+	die;
+
+	print Dumper(
+		Debian::DocBase::DB::GetFilesDB()->GetData((Debian::DocBase::DocBaseFile::GetAllDocBaseFiles())[-1])
+	);
+	die;
+	print Debian::DocBase::Document->new(
+		Debian::DocBase::DocBaseFile::GetDocIdFromRegisteredFile(
+			(Debian::DocBase::DocBaseFile::GetAllDocBaseFiles())[-1]
+		))->GetDocumentList();
+
+EOF
+
+Convert documents
+antiword	http://www.winfield.demon.nl/
+docx2txt	http://docx2txt.sourceforge.net
+ssconvert	http://www.gnumeric.org/
+xlsx2csv	https://github.com/dilshod/xlsx2csv
+pdftotext	http://poppler.freedesktop.org/
+

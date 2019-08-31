@@ -15,12 +15,13 @@
 # Following commands will install cygwin/sshd:
 # net use z: \\samba\share
 # z:\cygwin-auto-install\cygwin-install.bat
-# c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
+# c:\cygwin\bin\bash -c "sed -i /etc/fstab -e '$a//samba/share /mnt smbfs noacl 0 0'"
+# c:\cygwin\bin\bash -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
 
 # mount //samba/share /mnt -o noacl
 # git submodule foreach git config --local core.fileMode false
-# cat <<<gitdir:\ /mnt/cygwin-dwww/.git > .git
+# cat <<<gitdir:\ /mnt/cygwin-dwww/.git > ~/.git
 
 cd -P "$(mktemp -d)"
 

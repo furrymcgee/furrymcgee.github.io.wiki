@@ -85,7 +85,6 @@ Two netcat processes redirect data from a webserver to localhost.
 One process listens on localhost:12345 and sends data to webserver:80.
 The other process receives data from the webserver.
 
-
 Besides fifo there are other ways to connect output with input filedescriptors. Bash coproc can replace fifo and in yash shell there is operator >>| for pipeline redirection. Another shell can be invoked from bash with input from a here document.
 [source,sh]
 --------
@@ -221,29 +220,99 @@ The file descriptors can be duplicated.
 In this way they are exported and closing them is easier.
 [source,sh]
 ------
-bash -e <<-'EOF'
-	coproc { head | nl; }
-	exec 3<&${COPROC[0]}-
-	exec 4<&${COPROC[1]}-
-	date | tee >&4
-	exec 4>&-
-EOF
+bash -e <<-'OK'
+    seq 2 6 | {
+        coproc { nl; }
+        exec 3<&${COPROC[0]}-
+        exec 4<&${COPROC[1]}-
+        cat > >(cat >&4)
+        exec 4>&-
+        cat <&3
+    }
+OK
 ------
 
 A problem with bash and coreutils is how to do a self join with data from
-standard input. As mentioned earlier coproc is a method for pipeline redirection. This is not required by the Posix standard. A coproc can join two streams. 
-This requires coproc. At some point the input must be closed before reading the output. A second coproc is necessary to join two streams. 
+standard input. As mentioned earlier coproc is a method for pipeline redirection. This is not required by the Posix standard. A coproc can join two streams. At some point the input must be closed before reading the output. A second coproc is necessary to join two streams. 
 
 [source,sh]
 ------
+bash <<-'EOF'
+    seq 4 | {
+        coproc { cat; }
+        exec 3<&${COPROC[0]}- 4<&${COPROC[1]}-
+        coproc { cat; }
+        exec 5<&${COPROC[0]}- 6<&${COPROC[1]}-
+        tee >(cat >&4) > >(cat >&6) &
+        exec 4>&- 6>&-
+        join -j2 <(sort <&3) <(sort <&5)
+    }
+EOF
+------
+
+Example
+
+[source,sh]
+------
+bash <<-'EXAMPLE'
+	# Find DocumentRoot of enabled apache2 sites
+	find /etc/apache2/sites-enabled/ -type l |
+	xargs -I@ file @ |
+	tee >(
+		cut -f1 -d: |
+		xargs -I@ grep -H DocumentRoot @ |
+		tr \  : | tr : \\\t
+	) > >(
+		tr -d :
+	) | {
+		coproc { cat; }
+		exec 3<&${COPROC[0]}- 4<&${COPROC[1]}-
+		coproc { cat; }
+		exec 5<&${COPROC[0]}- 6<&${COPROC[1]}-
+		tee >(cat >&4) > >(cat >&6) &
+		exec 4>&- 6>&-
+		join -j100 <(<&3 cat) <(<&5 cat)
+	} |
+	grep '^\( [[:graph:]]\+ \).\+\1' |
+	grep link.\\+DocumentRoot
+EXAMPLE
+------
+
+The tee process can be used to duplicate input but multiple process may conflict writing stdout. The tee process can be redirected through coproc to align output. Redirection with coproc is also used in the self join example. .
+
+[source,sh]
+------
+bash
+	# tee >(nl) > >(nl)
+    <&3 nl |
+    {
+        coproc { cat; }
+        exec 3<&${COPROC[0]}- 4<&${COPROC[1]}-
+        coproc { cat; }
+        exec 5<&${COPROC[0]}- 6<&${COPROC[1]}-
+        tee >(nl >&4) > >(nl >&6) &
+        exec 4>&- 6>&-
+        cat <(<&3 cat) <(<&5 cat)
+    } | grep '     1'
+BASH
+------
+
+
+The join is also possible with a single coproc.
+It requires a wait command after the filedescriptor is closed.
+[source,sh]
+------
 bash -e <<-'EOF'
-	seq 123 | {
-		coproc A { head | nl; };
-		coproc B { tail | nl; };
-		tee >(cat >&${A[1]}) > >(cat >&${B[1]});
-		eval exec "${A[1]}>&- ${B[1]}>&-";
-		join <(cat <&${A[0]}) <(cat <&${B[0]});
-	}
+    seq 12 | {
+        coproc { tail ; };
+        exec 3<&${COPROC[0]}-
+        exec 4<&${COPROC[1]}-
+        tee >(cat >&4) |
+        sort |
+        join - <(sort <&3 &) &
+        exec 4>&-
+        wait
+    }
 EOF
 ------
 
