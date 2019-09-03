@@ -18,8 +18,8 @@ bash -x
 		coproc { cat; } && exec 3<&${COPROC[0]}- 4<&${COPROC[1]}-
 		coproc { cat; } && exec 5<&${COPROC[0]}- 6<&${COPROC[1]}-
 		tee >(cat >&4) > >(cat >&6) & exec 4>&- 6>&-
-		nl <&3 &
-		nl <&5 &
+		paste <&3 | nl &
+		paste <&5 | nl &
 		wait
 	} | grep '     1'
 BASH
