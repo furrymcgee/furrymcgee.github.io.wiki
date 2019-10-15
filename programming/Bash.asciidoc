@@ -321,12 +321,11 @@ It requires a wait command after the filedescriptor is closed.
 [source,sh]
 ------
 bash -e <<-'EOF'
-    seq 12 | {
-        coproc { tail ; };
+    seq 10000 | {
+        coproc { cat ; };
         exec 3<&${COPROC[0]}-
         exec 4<&${COPROC[1]}-
         tee >(cat >&4) |
-        sort |
         join - <(sort <&3 &) &
         exec 4>&-
         wait

@@ -6,11 +6,12 @@ cd -P "$(mktemp -d)" || exit 1
 
 apt-get install --yes debootstrap schroot fuseiso
 
-locate devuan_ascii_2.0.0_i386_cd-1.iso |
+locate devuan_jessie_1.0.0_i386_CD.iso |
 xargs -r -I@ cp -avu @ ..
 
 wget --continue --no-check-certificate --directory-prefix=.. \
-	ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_i386_cd-1.iso
+	https://files.devuan.org/devuan_jessie/installer-iso/devuan_jessie_1.0.0_i386_CD.iso
+	# ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_i386_cd-1.iso
 	# ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# ftp://mirror.leaseweb.com/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso
@@ -47,7 +48,6 @@ bash -ex <<-BASH
 		) \
 		--include=$( paste -s -d, <<-'INCLUDE'
 				apt-utils
-				apt-transport-https
 				bsdutils
 				bzip2
 				file
@@ -65,7 +65,7 @@ bash -ex <<-BASH
 				xz-utils
 			INCLUDE
 		) \
-			testing . file://$OLDPWD 
+			stable . file://$OLDPWD 
 			#testing . http://deb.devuan.org/merged
 
 	cp -a /lib/modules lib/

@@ -5,9 +5,6 @@
 # The telnet session will be used to install cygwin and sshd service.
 # The test terminates after the qemu is closed
 
-# The commands to install Windows XP is:
-# test -f /tmp/VirtualXPVHD || sh VirtualXPVHD.sh
-
 # The build session is started with:
 # sh autogen.sh && sudo tmux new-session make -C /tmp/tmp.* VNC=192.168.33.152 && rm -rf /tmp/tmp.*
 
@@ -15,8 +12,8 @@
 # Following commands will install cygwin/sshd:
 # net use z: \\samba\share
 # z:\cygwin-auto-install\cygwin-install.bat
-# c:\cygwin\bin\bash -c "sed -i /etc/fstab -e '$a//samba/share /mnt smbfs noacl 0 0'"
-# c:\cygwin\bin\bash -c "ssh-host-config --yes && cygrunsrv -S sshd"
+# c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e '$a//samba/share /mnt smbfs noacl 0 0'"
+# c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
 
 # mount //samba/share /mnt -o noacl
@@ -42,11 +39,13 @@ sysconf_DATA = README
 
 ../VirtualXPVHD:
 # Please install Windows XP Mode and \\SAMBA\share first
+# The command to install Windows XP is:
+# test -f /tmp/VirtualXPVHD || sh VirtualXPVHD.sh
 	exit 1
 
 .PHONY: ../tmux-0/default
 ../tmux-0/default: ../VirtualXPVHD
-	tmux new-window \
+	tmux new-window -n qemu \
 		"qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -netdev tap,id=tap1,ifname=tap1 -device rtl8139,netdev=tap1 -drive file=$< --soundhw ac97 -usb -device usb-tablet -nographic -vnc :0 -chardev stdio,mux=on,id=char0 -mon chardev=char0,mode=readline -serial none ; tmux wait -S qemu"
 	sleep 3
 	tmux new-window \
@@ -55,7 +54,9 @@ sysconf_DATA = README
 	tmux wait vnc
 # Please accept EULA and shutdown in vnc session
 	tmux send-keys -t:1 system_reset Enter
-	brctl addif br0 tap1
+	ifconfig tap0 0
+	brctl addif br0 tap0 || true
+	brctl addif br0 tap1 || true
 	sysctl net.ipv4.ip_forward=1
 	sleep 60
 	make check RUNTESTFLAGS=--target_board\ telnet || read
@@ -133,6 +134,7 @@ cat > testsuite/qemu-test.test/test.exp <<-"TEST"
 	# puts [board_info [target_info name] hostname]
 	qemu-test_load $objdir/../testtool
 	set spawn_id [qemu-test_start]
+	sleep 5
 	standard_send [target_info name] "net use z: [board_info [target_info name] sharename]\r"
 	expect {
 		"The command completed successfully." {
@@ -145,7 +147,7 @@ cat > testsuite/qemu-test.test/test.exp <<-"TEST"
 			puts $expect_out(buffer)
 		}
 		timeout {
-			fail "timeout"
+			fail "timeout ([board_info [target_info name] username]>)"
 		}
 		eof {
 			fail "eof"
