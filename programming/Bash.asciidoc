@@ -283,11 +283,13 @@ The tee process can be used to duplicate input but multiple process may conflict
 
 [source,sh]
 ------
-#!/bin/bash
 # https://stackoverflow.com/a/43906764
-# Do you think the following code solves the problem?
-# The join or paste print expected results. But cat or tac will block the process.
-# Can you explain why join/paste finish the process where cat/tac block?
+# https://lists.gnu.org/archive/html/coreutils/2019-10/msg00021.html
+#!/bin/bash
+# Do you think the following coproc solves the problem?
+# The join or paste print expected results.
+# Curiously cat or tac will block the process.
+# Can you explain why join/paste finish the process whereas cat/tac block it?
 # ii  bash           4.4-5        amd64        GNU Bourne Again SHell
 # ii  coreutils      8.26-3       amd64        GNU core utilities
 seq 100000 |
