@@ -50,9 +50,7 @@ sysconf_DATA = README
 	sleep 3
 	tmux new-window \
 		'xtigervncviewer localhost ; tmux wait -S vnc'
-# Please accept EULA in the VNC client
-	tmux wait vnc
-# Please accept EULA and shutdown in vnc session
+	tmux wait vnc # Please accept EULA and shutdown in VNC client
 	tmux send-keys -t:1 system_reset Enter
 	ifconfig tap0 0
 	brctl addif br0 tap0 || true
@@ -62,9 +60,8 @@ sysconf_DATA = README
 	make check RUNTESTFLAGS=--target_board\ telnet || read
 	tmux new-window \
 		"telnet -l Administrator ${VNC} ; tmux wait -S telnet"
-# Install cygwin/sshd here as described 
 	tmux wait telnet # Please install cygwin sshd in telnet
-	ssh-keygen -R "192.168.33.152"; 
+	ssh-keygen -R "192.168.33.152" || true
 	ssh-keyscan -t rsa "192.168.33.152" >> ~/.ssh/known_hosts
 	make check RUNTESTFLAGS=--target_board\ ssh || read
 	tmux new-window \
@@ -134,7 +131,7 @@ cat > testsuite/qemu-test.test/test.exp <<-"TEST"
 	# puts [board_info [target_info name] hostname]
 	qemu-test_load $objdir/../testtool
 	set spawn_id [qemu-test_start]
-	sleep 5
+	set timeout 90
 	standard_send [target_info name] "net use z: [board_info [target_info name] sharename]\r"
 	expect {
 		"The command completed successfully." {
@@ -143,11 +140,11 @@ cat > testsuite/qemu-test.test/test.exp <<-"TEST"
 		"System error 53" {
 			fail "The network path was not found."
 		}
-		"[board_info [target_info name] username]>" {
+		"[board_info [target_info name] username][board_info [target_info name] prompt]" {
 			puts $expect_out(buffer)
 		}
 		timeout {
-			fail "timeout ([board_info [target_info name] username]>)"
+			fail "timeout ([board_info [target_info name] username][board_info [target_info name] prompt])"
 		}
 		eof {
 			fail "eof"
@@ -203,10 +200,13 @@ cat > testsuite/lib/qemu-test.exp <<-"TOOL"
 		}
 
 		standard_send [target_info name] "[board_info [target_info name] username]\r"
-			expect {
-				"[board_info [target_info name] prompt]" {
-					puts $expect_out(buffer)
-				}
+		expect {
+			"[board_info [target_info name] username][board_info [target_info name] prompt]" {
+				puts $expect_out(buffer)
+			}
+			timeout {
+				fail "timeout ([board_info [target_info name] username][board_info [target_info name] prompt])"
+			}
 		}
 		return [board_info [target_info name] fileid]
 	} 
