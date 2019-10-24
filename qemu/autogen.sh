@@ -15,6 +15,7 @@
 # c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e '$a//samba/share /mnt smbfs noacl 0 0'"
 # c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
+# make 
 
 # mount //samba/share /mnt -o noacl
 # git submodule foreach git config --local core.fileMode false
@@ -60,10 +61,11 @@ sysconf_DATA = README
 	make check RUNTESTFLAGS=--target_board\ telnet || read
 	tmux new-window \
 		"telnet -l Administrator ${VNC} ; tmux wait -S telnet"
+	sleep 60
 	tmux wait telnet # Please install cygwin sshd in telnet
 	ssh-keygen -R "192.168.33.152" || true
-	ssh-keyscan -t rsa "192.168.33.152" >> ~/.ssh/known_hosts
-	make check RUNTESTFLAGS=--target_board\ ssh || read
+	ssh-keyscan -t rsa "192.168.33.152" >> ~/.ssh/known_hosts && \
+	make check RUNTESTFLAGS=--target_board\ ssh && \
 	tmux new-window \
 		"ssh Administrator@${VNC} ; tmux wait -S ssh"
 	tmux wait ssh # Use SSH login with cygwin shell
@@ -201,11 +203,11 @@ cat > testsuite/lib/qemu-test.exp <<-"TOOL"
 
 		standard_send [target_info name] "[board_info [target_info name] username]\r"
 		expect {
-			"[board_info [target_info name] username][board_info [target_info name] prompt]" {
+			"[board_info [target_info name] prompt]" {
 				puts $expect_out(buffer)
 			}
 			timeout {
-				fail "timeout ([board_info [target_info name] username][board_info [target_info name] prompt])"
+				fail "timeout ([board_info [target_info name] prompt])"
 			}
 		}
 		return [board_info [target_info name] fileid]
