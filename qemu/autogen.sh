@@ -11,8 +11,11 @@
 # The cygwin installation requires a share folder with cygwin-auto-install.
 # Following commands will install cygwin/sshd:
 # net use z: \\samba\share
+
 # z:\cygwin-auto-install\cygwin-install.bat
+# d:\cygwin\bin\bash -l -c "tar --same-owner -xf /cygdrive/d/cygwin.tgz -C /cygdrive/c"
 # c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e '$a//samba/share /mnt smbfs noacl 0 0'"
+# c:\cygwin\bin\bash -l -c "setfacl -kb /var/empty"
 # c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
 # make 

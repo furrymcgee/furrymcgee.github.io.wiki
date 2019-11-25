@@ -1,0 +1,15 @@
+
+DOXIE
+=====
+
+Doxie is a search engine for your office documents and emails on Windows. A
+typical system has documentation in many formats (docx, pdf, email, ...). The
+doxie searches all of them a web browser. See also dwww in Debian.
+
+- https://github.com/furrymcgee/doxie-search
+
+.dwww
+[source,txt]
+----
+include::Dwww.asciidoc[]
+----
