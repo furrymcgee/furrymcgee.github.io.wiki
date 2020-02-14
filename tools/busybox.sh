@@ -107,7 +107,7 @@ SED
 			path = /mnt
 			guest ok = yes
 			browsable = yes
-			guest account = nobody
+			# guest account = nobody
 			guest only = yes
 	SMB
 
