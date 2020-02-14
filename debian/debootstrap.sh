@@ -11,12 +11,13 @@ xargs -r -I@ cp -avu @ ..
 
 wget --continue --no-check-certificate --directory-prefix=.. \
 	https://files.devuan.org/devuan_jessie/installer-iso/devuan_jessie_1.0.0_i386_CD.iso
+	# https://files.devuan.org/devuan_ascii/installer-iso/devuan_ascii_2.1_i386_cd-1.iso
 	# ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_i386_cd-1.iso
 	# ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# ftp://mirror.leaseweb.com/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_amd64_cd-1.iso
 	# https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso
 
-fuseiso ../de*.iso .
+fuseiso ../devuan_jessie*.iso .
 
 cd -P "$(mktemp -d)" || exit 2
 chmod 755 .
@@ -73,7 +74,7 @@ bash -ex <<-BASH
 	#cp -a /boot/vmlinuz-* boot/
 	#cp -avu $OLDPWD/boot/* boot/
 	# debootstrap --keyring=/usr/share/keyrings/archive-keyring.gpg --no-check-gpg sid . file:///var/cache/apt/debian
-	cp -avu ../devuan_ascii_2.1_i386*iso tmp
+	cp -avu ../devuan_jessie_1.0.0_i386*iso tmp
 BASH
 
 umount $OLDPWD

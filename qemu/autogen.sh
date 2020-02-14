@@ -53,7 +53,7 @@ sysconf_DATA = README
 		"qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -netdev tap,id=tap1,ifname=tap1 -device rtl8139,netdev=tap1 -drive file=$< --soundhw ac97 -usb -device usb-tablet -nographic -vnc :0 -chardev stdio,mux=on,id=char0 -mon chardev=char0,mode=readline -serial none ; tmux wait -S qemu"
 	sleep 3
 	tmux new-window \
-		'xtigervncviewer localhost ; tmux wait -S vnc'
+		'DISPLAY=:0 xtigervncviewer localhost ; tmux wait -S vnc'
 	tmux wait vnc # Please accept EULA and shutdown in VNC client
 	tmux send-keys -t:1 system_reset Enter
 	ifconfig tap0 0

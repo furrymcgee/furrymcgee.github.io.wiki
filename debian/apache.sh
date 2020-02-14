@@ -77,7 +77,8 @@ SETUP
 	VIMRC
 
 	# set runlevel with runit-init
-	apt-get purge --yes --quiet --allow-remove-essential sysvinit-core &&
+	apt-get install --yes --quiet apt
+	apt-get purge --yes --quiet --allow-remove-essential sysvinit-core
 	apt-get install --yes --quiet runit-init
 	update-alternatives --install /sbin/systemctl update-rc /bin/true 50
 
@@ -109,7 +110,9 @@ APTINSTALL
 	#deb-src http://pkgmaster.devuan.org/merged unstable main
 	#deb http://pkgmaster.devuan.org/merged stable main contrib
 	#deb http://pkgmaster.devuan.org/merged testing main
-	deb [arch=i386] http://pkgmaster.devuan.org/merged unstable main contrib
+	deb [arch=i386] http://pkgmaster.devuan.org/merged jessie main contrib
+	deb [arch=i386] http://pkgmaster.devuan.org/merged ascii main contrib
+	deb [arch=i386] http://pkgmaster.devuan.org/merged beowulf main contrib
 APTSOURCES
 	alsa-utils
 	apache2

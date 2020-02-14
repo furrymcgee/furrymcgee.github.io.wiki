@@ -1,9 +1,7 @@
 #!/bin/bash
-# Create the appliance in a schroot and
-# configures the shellinabox daemon.
+# Create the appliance and configure shellinabox.
 # Process edits variable SHELLINABOX_ARGS which
 # will be evaluated by the daemon at runtime.
-# File descriptors sorted in reverse order
 0<<-'BASH' \
 3<&0 \
 7<<-'SED' \
@@ -24,6 +22,8 @@ bash -ex
 	chmod +x init
 	tar zcf supermin.d/init.tar.gz init
 	supermin --verbose --build supermin.d -f ext2 -o appliance.d
+
+	: e2fsck -y appliance.d/root > /dev/null || true 
 BASH
 	# This example shows how variable is used 
 	# SHELLINABOX_ARGS="--service=/:shellinabox:shellinabox:HOME:bash"
@@ -43,7 +43,7 @@ SED
 	HOSTS
 
 	# users and groups etc
-	touch /etc/shadow
+	touch /etc/passwd /etc/group /etc/shadow
 	groupadd --gid=0 root
 	groupadd --gid=1 daemon
 	groupadd adm
@@ -52,11 +52,10 @@ SED
 	useradd --gid=1 --uid=1 --home-dir=/usr/sbin daemon
 	useradd nobody
 
-	mkdir /var/ftp
-	mkdir --mode=555 /var/ftp
+	test -d /var/ftp ||
+	mkdir --mode=555 /var/ftp &&
 	useradd --home-dir=/var/ftp ftp
 
-	# devices
 	# http://www.tldp.org/LDP/lfs/LFS-BOOK-6.1.1-HTML/chapter06/devices.html
 	mknod -m 600 /dev/console c 5 1
 	mknod -m 666 /dev/null c 1 3
@@ -126,6 +125,7 @@ SED
 
 	# https://busybox.net/FAQ.html#job_control
 	cat > /etc/init.d/rcS <<-'RUN'
+		modprobe 9pnet_virtio
 		DEBIAN_FRONTEND=noninteractive \
 		pam-auth-update --package --force
 		invoke-rc.d --force vsftpd start
@@ -193,6 +193,7 @@ LKVM
 		--option='APT::Get::Download-Only=false' \
 		at bash curl dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
 
+	# SUPERMIN_KERNEL=/boot/vmlinuz-4.9.0-12-686 \
 	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 7
 
 	find /etc/init.d/{cron,exim4,haveged,elogind,smbd,nmbd,vsftpd,cron,apache2,atd} -type f | xargs -I@ sh @ stop
