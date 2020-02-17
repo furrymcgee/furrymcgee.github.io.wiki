@@ -23,7 +23,7 @@ bash -ex
 	tar zcf supermin.d/init.tar.gz init
 	supermin --verbose --build supermin.d -f ext2 -o appliance.d
 
-	: e2fsck -y appliance.d/root > /dev/null || true 
+	e2fsck -y appliance.d/root > /dev/null || true 
 BASH
 	# This example shows how variable is used 
 	# SHELLINABOX_ARGS="--service=/:shellinabox:shellinabox:HOME:bash"
