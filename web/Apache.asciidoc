@@ -81,7 +81,7 @@ Since RSA developed at MIT in 1977. In the US it was patented until 2000. This r
 === Secure IRC with asymmentric encryption
 
 A secure connection in IRC communicates only to the server.
-Many users connect to same servers without encryption.
+Many users connect to same servers without encryption!
 With ngircd its possible to make a personal server.
 
 - file:///usr/share/doc/ngircd/PAM.txt
@@ -90,7 +90,7 @@ With ngircd its possible to make a personal server.
 - http://lug.oregonstate.edu/blog/irc-and-ssl/
 - https://freenode.net/kb/answer/certfp
 - http://www.andrews-corner.org/linux/irssi.html
-
+- https://en.wikipedia.org/wiki/Wikipedia:IRC/Channel_access_and_configuration_guide#Keeping_Chanserv_in_the_channel
 
 [source,sh]
 -----
@@ -109,7 +109,6 @@ openssl req -x509 -key ~/privkey.pem -sha256 -out ~/freenode.pem -days 7200 --ba
 /SERVER REMOVE chat.freenode.net 6667 freenode
 /NETWORK REMOVE freenode
 /SERVER ADD -ssl -ssl_verify -ssl_cert ~/freenode.pem -ssl_pkey ~/privkey.pem -network freenode chat.freenode.net 6697
-/SERVER ADD -ssl -ssl_cert ~/freenode.pem -ssl_pkey ~/privkey.pem -network freenode chat.freenode.net 6697
 /NETWORK add freenode
 
 # The first connection requires registration, identification and certificate

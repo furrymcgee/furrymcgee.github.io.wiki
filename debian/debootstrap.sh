@@ -69,12 +69,6 @@ bash -ex <<-BASH
 			stable . file://$OLDPWD 
 			#testing . http://deb.devuan.org/merged
 
-	#< $OLDPWD/initrd.gz gunzip -c | cpio -i
-	#cp -a /lib/modules lib/
-	#cp -a /boot/vmlinuz-* boot/
-	#cp -avu $OLDPWD/boot/* boot/
-	# debootstrap --keyring=/usr/share/keyrings/archive-keyring.gpg --no-check-gpg sid . file:///var/cache/apt/debian
-	cp -avu ../devuan_jessie_1.0.0_i386*iso tmp
 BASH
 
 umount $OLDPWD

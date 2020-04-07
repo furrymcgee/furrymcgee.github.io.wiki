@@ -61,7 +61,7 @@ SETUP
 	update-alternatives --set editor /usr/bin/vim.tiny
 
 	wget --continue \
-		http://pkgmaster.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
+		https://pkgmaster.devuan.org/devuan/pool/main/d/devuan-keyring/devuan-keyring_2017.10.03_all.deb
 
 	dpkg --install devuan-keyring* > /dev/null
 

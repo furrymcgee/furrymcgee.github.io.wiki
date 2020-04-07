@@ -52,13 +52,15 @@ sysconf_DATA = README
 	tmux new-window -n qemu \
 		"qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -netdev tap,id=tap1,ifname=tap1 -device rtl8139,netdev=tap1 -drive file=$< --soundhw ac97 -usb -device usb-tablet -nographic -vnc :0 -chardev stdio,mux=on,id=char0 -mon chardev=char0,mode=readline -serial none ; tmux wait -S qemu"
 	sleep 3
+	ifconfig tap0 0
+	brctl addbr br0 || true
+	ifconfig br0 192.168.33.100 || exit 1
+	brctl addif br0 tap0 || true
+	brctl addif br0 tap1 || true
 	tmux new-window \
 		'DISPLAY=:0 xtigervncviewer localhost ; tmux wait -S vnc'
 	tmux wait vnc # Please accept EULA and shutdown in VNC client
 	tmux send-keys -t:1 system_reset Enter
-	ifconfig tap0 0
-	brctl addif br0 tap0 || true
-	brctl addif br0 tap1 || true
 	sysctl net.ipv4.ip_forward=1
 	sleep 60
 	make check RUNTESTFLAGS=--target_board\ telnet || read
@@ -70,7 +72,7 @@ sysconf_DATA = README
 	ssh-keyscan -t rsa "192.168.33.152" >> ~/.ssh/known_hosts && \
 	make check RUNTESTFLAGS=--target_board\ ssh && \
 	tmux new-window \
-		"ssh Administrator@${VNC} ; tmux wait -S ssh"
+		"ssh Administrator@${VNC} LANG=C TZ=CET TERM=linux tmux; tmux wait -S ssh"
 	tmux wait ssh # Use SSH login with cygwin shell
 	tmux wait qemu # Quit QEMU
 MAKE

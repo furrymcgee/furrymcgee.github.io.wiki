@@ -122,10 +122,19 @@ SED
 		exec printf 'N 2'
 	RUNLEVEL
 	chmod +x /sbin/runlevel
+	cat > /etc/modules <<-'MODULES'
+		9pnet_virtio
+	MODULES
+
+	cat > /etc/fstab <<-'FSTAB'
+		hostfs /var/ftp/pub 9p trans=virtio 0 0
+		overlay /mnt overlay lowerdir=/var/ftp/pub,upperdir=/var/tmp/ftp/pub,workdir=/var/tmp/work
+		hostfs /mnt 9p trans=virtio 0 0
+		overlay /var/ftp/pub overlay lowerdir=/mnt/pub,upperdir=/var/tmp/pub,workdir=/var/tmp/work
+	FSTAB
 
 	# https://busybox.net/FAQ.html#job_control
 	cat > /etc/init.d/rcS <<-'RUN'
-		modprobe 9pnet_virtio
 		DEBIAN_FRONTEND=noninteractive \
 		pam-auth-update --package --force
 		invoke-rc.d --force vsftpd start
@@ -191,10 +200,10 @@ LKVM
 		--assume-yes \
 		--option='Acquire::http::AllowRedirect=true' \
 		--option='APT::Get::Download-Only=false' \
-		at bash curl dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
+		at bash curl dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login rsync libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
 
 	# SUPERMIN_KERNEL=/boot/vmlinuz-4.9.0-12-686 \
-	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 7
+	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login rsync libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 7
 
 	find /etc/init.d/{cron,exim4,haveged,elogind,smbd,nmbd,vsftpd,cron,apache2,atd} -type f | xargs -I@ sh @ stop
 APPLIANCE

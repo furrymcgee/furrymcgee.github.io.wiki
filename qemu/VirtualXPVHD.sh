@@ -3,7 +3,7 @@
 : apt install p7zip-full libguestfs-tools locate
 
 cd -P "$(mktemp -d)"
-cp -avu "$(locate WindowsXPMode_en-us.exe)" .
+cp -avu "$(locate --limit=1 WindowsXPMode_en-us.exe)" .
 
 # Extract the raw image
 7za x WindowsXPMode_en-us.exe
@@ -218,6 +218,6 @@ qemu-img snapshot VirtualXPVHD -c VirtualXPVHD
 
 find -! -name VirtualXPVHD -delete
 
-mv VirtualXPVHD ..
+mv -vn VirtualXPVHD ..
 cd -
 rmdir $OLDPWD

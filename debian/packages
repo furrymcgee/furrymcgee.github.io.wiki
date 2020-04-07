@@ -25,8 +25,8 @@ debian-installer
 debian-keyring
 debootstrap
 device-tree-compiler
-devuan-keyring
 devuan-baseconf
+devuan-keyring
 dh-autoreconf
 dh-strip-nondeterminism
 dhcpcd5
