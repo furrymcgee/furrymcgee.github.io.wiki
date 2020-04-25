@@ -41,7 +41,7 @@ sed -e 's,CurrentControlSet,ControlSet001,' <<-'SED' | \
 	"ObjectName"="LocalSystem"
 SED
 sed -e 's,CurrentControlSet,ControlSet001,' <<-'SED' | \
-	virt-win-reg --merge windows.raw
+ 	virt-win-reg --merge windows.raw
 	Windows Registry Editor Version 5.00
 
 	[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\primary_ide_channel]
@@ -205,6 +205,17 @@ sed -e 's,CurrentControlSet,ControlSet001,' <<-'SED' | \
 	"ImagePath"=hex(2):53,00,79,00,73,00,74,00,65,00,6d,00,33,00,32,00,5c,00,44,00,\
 	  52,00,49,00,56,00,45,00,52,00,53,00,5c,00,70,00,63,00,69,00,69,00,64,00,65,\
 	  00,2e,00,73,00,79,00,73,00,00,00
+SED
+
+# https://cygwin.com/cygwin-ug-net/using-specialnames.html#pathnames-casesensitive
+<<-'SED' \
+sed -e 's,CurrentControlSet,ControlSet001,' | \
+virt-win-reg --merge windows.raw
+	REGEDIT4
+
+	[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\kernel]
+	"obcaseinsensitive"=dword:00000000
+
 SED
 
 guestfish -a windows.raw -i <<-'EOF'

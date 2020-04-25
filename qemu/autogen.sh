@@ -13,7 +13,7 @@
 # net use z: \\samba\share
 
 # z:\cygwin-auto-install\cygwin-install.bat
-# c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e '$a//samba/share /mnt smbfs noacl 0 0'"
+# c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e /^none/a/posix=0/posix=1/ -e '$a//samba/share /mnt smbfs noacl 0 0'"
 # c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
 # make 
