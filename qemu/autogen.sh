@@ -12,8 +12,8 @@
 # Following commands will install cygwin/sshd:
 # net use z: \\samba\share
 
-# z:\cygwin-auto-install\cygwin-install.bat
-# c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e /^none/a/posix=0/posix=1/ -e '$a//samba/share /mnt smbfs noacl 0 0'"
+# \\samba\share\cygwin-auto-install\cygwin-install.bat
+# c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e /^none/s/posix=0/posix=1/ -e '$a//samba/share /mnt smbfs noacl 0 0'"
 # c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
 # make 
@@ -49,10 +49,10 @@ sysconf_DATA = README
 
 .PHONY: ../tmux-0/default
 ../tmux-0/default: ../VirtualXPVHD
+	ifconfig tap0 0
 	tmux new-window -n qemu \
 		"qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -netdev tap,id=tap1,ifname=tap1 -device rtl8139,netdev=tap1 -drive file=$< --soundhw ac97 -usb -device usb-tablet -nographic -vnc :0 -chardev stdio,mux=on,id=char0 -mon chardev=char0,mode=readline -serial none ; tmux wait -S qemu"
 	sleep 3
-	ifconfig tap0 0
 	brctl addbr br0 || true
 	ifconfig br0 192.168.33.100 || exit 1
 	brctl addif br0 tap0 || true

@@ -1,0 +1,47 @@
+
+Bootstrap
+=========
+
+Packages tar, cygport, dpkg, debhelper are required for dpkg.cygclass.
+
+[sourcem, shell]
+====
+#!/bin/sh
+# make clean bootstrap
+
+# cygport
+make noarch/release/cygport/cygport_0.22.0_1.noarch
+tar xJf - -C / < noarch/release/cygport/cygport_0.22.0_1.noarch/dist/cygport/cygport-0.22.0-1.tar.xz
+
+# tar
+cygport --32 x86/release/tar/tar-1.19-1.cygport download
+cygport --32 x86/release/tar/tar-1.19-1.cygport all
+tar xJvf - < x86/release/tar/tar-1.29-1.i686/dist/tar/tar-1.29-1.tar.xz -C /
+
+# debhelper+dpkg
+cygport --32 x86/release/dpkg/dpkg.cygport download
+cygport --32 noarch/release/debhelper/debhelper.cygport download
+cygport --32 x86/release/dpkg/dpkg.cygport prep
+cygport --32 noarch/release/debhelper/debhelper.cygport prep
+cp -a x86/release/dpkg/dpkg-1.19.7-1.i686/src/dpkg-1.19.7/scripts/Dpkg* noarch/release/debhelper/debhelper-12.1.1-1.noarch/src/debhelper/lib
+cygport --32 noarch/release/debhelper/debhelper.cygport compile
+cygport --32 noarch/release/debhelper/debhelper.cygport install
+cygport --32 noarch/release/debhelper/debhelper.cygport package
+tar xvJf - < noarch/release/debhelper/debhelper-12.1.1-1.noarch/dist/debhelper/debhelper-12.1.1-1.tar.xz -C /
+cygport --32 x86/release/dpkg/dpkg.cygport compile
+cygport --32 x86/release/dpkg/dpkg.cygport install
+cygport --32 x86/release/dpkg/dpkg.cygport package
+tar xvJf - < x86/release/dpkg/dpkg-1.19.7-1.i686/dist/dpkg/dpkg-1.19.7-1.tar.xz -C /
+
+# dh-autoreconf
+rm noarch/release/dh-autoreconf/dh-autoreconf_19.dsc
+make noarch/release/dh-autoreconf/dh-autoreconf_19_1.noarch
+tar xvJf - < noarch/release/dh-autoreconf/dh-autoreconf_19_1.noarch/dist/dh-autoreconf/dh-autoreconf-19-1.tar.xz -C /
+
+# strip-nondeterminism
+rm noarch/release/strip-nondeterminism/strip-nondeterminism_1.1.2-1.dsc
+make noarch/release/strip-nondeterminism/strip-nondeterminism_1.1.2-1_1.noarch
+tar xvJf - < noarch/release/strip-nondeterminism/strip-nondeterminism_1.1.2-1_1.noarch/dist/strip-nondeterminism/strip-nondeterminism-1.1.2-1-1.tar.xz -C /
+
+====
+
