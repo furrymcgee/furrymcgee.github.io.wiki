@@ -1,0 +1,14 @@
+# configure.ac
+
+AC_CANONICAL_HOST
+if test "$host_os" = cygwin
+then
+    EXTRA_LDFLAGS="-no-undefined"
+fi
+AC_SUBST([EXTRA_LDFLAGS])
+
+
+
+# Makefile.am
+
+AM_LDFLAGS = $(EXTRA_LDFLAGS) ...

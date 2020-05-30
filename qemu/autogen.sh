@@ -19,6 +19,7 @@
 # make 
 # d:\cygwin\bin\bash -l -c "tar --same-owner -xf /cygdrive/d/cygwin.tgz -C /cygdrive/c"
 # c:\cygwin\bin\bash -l -c "setfacl -kb /var/empty"
+# https://helgeklein.com/setacl-studio/
 
 # mount //samba/share /mnt -o noacl
 # git submodule foreach git config --local core.fileMode false

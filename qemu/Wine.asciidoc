@@ -1,0 +1,3 @@
+sudo setcap cap_net_raw+epi /usr/lib/wine-development/wine
+
+
