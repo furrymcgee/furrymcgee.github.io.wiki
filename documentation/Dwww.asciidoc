@@ -140,3 +140,11 @@ ssconvert	http://www.gnumeric.org/
 xlsx2csv	https://github.com/dilshod/xlsx2csv
 pdftotext	http://poppler.freedesktop.org/
 
+
+
+Browser integration
+Firefox can browse samba share with documents.
+There is als a search plugin for Firefox.
+
+- http://kb.mozillazine.org/Register_protocol
+- file:///usr/share/firefox/distribution/searchplugins/common/dwww.xml
