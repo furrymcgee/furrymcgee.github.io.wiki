@@ -61,7 +61,7 @@ sysconf_DATA = README
 	tmux new-window \
 		'DISPLAY=:0 xtigervncviewer localhost ; tmux wait -S vnc'
 	tmux wait vnc # Please accept EULA and shutdown in VNC client
-	tmux send-keys -t:1 system_reset Enter
+	tmux send-keys -t qemu system_reset Enter
 	sysctl net.ipv4.ip_forward=1
 	sleep 60
 	make check RUNTESTFLAGS=--target_board\ telnet || read

@@ -9,6 +9,9 @@ Qemu
 ----
 - https://www.qemu.org
 - https://wiki.debian.org/QEMU
+- https://en.wikibooks.org/wiki/QEMU/Monitor
+- https://doc.opensuse.org/documentation/leap/archive/42.3/virtualization/html/book.virt/cha.qemu.monitor.html
+- https://wiki.ubuntu.com/QemuDiskHotplug
 
 [source, sh]
 ----
