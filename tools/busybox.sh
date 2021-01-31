@@ -176,7 +176,7 @@ SED
 		::shutdown:/bin/umount -a -r
 		::shutdown:/sbin/swapoff -a
 	INITTAB
-	update-alternatives --install /usr/bin/wine wine /usr/bin/wine-stable 50
+	#update-alternatives --install /usr/bin/wine wine /usr/bin/wine-stable 50
 
 	echo Welcome to supermin!
 	exec busybox init
@@ -200,10 +200,11 @@ LKVM
 		--assume-yes \
 		--option='Acquire::http::AllowRedirect=true' \
 		--option='APT::Get::Download-Only=false' \
-		at bash curl dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login rsync libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 1
+		at bash curl dash man mount base-files busybox strace ncurses-term ncurses-bin samba smbclient cifs-utils smbldap-tools ldap-utils udhcpc stow sysvinit-utils util-linux login rsync libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh || exit 1
+    #wine wine32 winetricks
 
 	# SUPERMIN_KERNEL=/boot/vmlinuz-4.9.0-12-686 \
-	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login rsync libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh wine wine32 winetricks || exit 7
+	supermin --host-cpu=i686 --verbose --prepare --use-installed -o supermin.d at busybox mount bash curl dash udhcpc strace samba file base-files bsdutils mailutils coreutils tzdata ncurses-bin ncurses-term eudev net-tools hostname elogind smbclient stow sysvinit-utils util-linux login rsync libc-bin libpam-runtime libpam0g apache2-utils vsftpd sed haveged ssh || exit 7
 
 	find /etc/init.d/{cron,exim4,haveged,elogind,smbd,nmbd,vsftpd,cron,apache2,atd} -type f | xargs -I@ sh @ stop
 APPLIANCE
