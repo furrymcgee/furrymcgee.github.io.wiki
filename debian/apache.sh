@@ -13,7 +13,7 @@ bash -ex
 	# ftp
 	[ -d /var/ftp ] || {
 		mkdir /var/ftp
-		cp -av /tmp/de*.iso .
+		#cp -av /tmp/de*.iso .
 		sed -i /etc/vsftpd.conf \
 			-e /^anonymous_enable=NO$/s/NO/YES/
 	}
@@ -117,6 +117,7 @@ APTSOURCES
 	alsa-utils
 	apache2
 	apt-utils
+	at
 	binutils
 	btrfs-progs
 	busybox
@@ -155,6 +156,7 @@ APTSOURCES
 	ntp
 	parted
 	rsync
+	samba
 	schroot
 	screen
 	shellinabox

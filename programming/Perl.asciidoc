@@ -176,3 +176,4 @@ systemctl start mywebapp
 apt install perl-byacc
 ----
 
+perl -e 'print + (split /,/, "1,2,3")[0]'

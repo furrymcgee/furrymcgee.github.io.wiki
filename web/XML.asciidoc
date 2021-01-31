@@ -3,7 +3,9 @@
 
 The XML specification defines a language for text based data files. It includes XSD schema definitions for validation and XSLT for stylesheet transformation. Many additional tools are available to parse and query data.
 
-=== Programming XML with XQilla
+=== Programming XML
+
+==== XQilla
 
 The Java package and dependency management tool Maven uses a XML based Project Object Model definition. The dependencies are defined in pom.xml files. The pom.xml files can be prepared beforehand. Stylesheet definitions or Xquery can be used to preprocess XML files.
 
@@ -14,5 +16,39 @@ The Java package and dependency management tool Maven uses a XML based Project O
 [source,shell]
 ---------------------------------------------
 include::../tools/maven.sh[]
+---------------------------------------------
+
+- https://docs.marklogic.com/guide/app-dev/import_modules
+- https://www.w3.org/TR/2017/REC-xquery-31-20170321
+
+.modules
+[source,shell]
+---------------------------------------------
+#!/bin/sh
+0<<-XQUERY \
+4<<-MODULE \
+xqilla /proc/self/fd/0
+	xquery version "1.0";
+	import module namespace hello="hello" at "/proc/self/fd/4";
+    declare variable $x as xs:string := "7";
+
+	hello:world()
+XQUERY
+	xquery version "1.0";
+	module namespace hello = "hello";
+
+	declare function hello:world()
+	{
+	  "hello world"
+	};
+MODULE
+---------------------------------------------
+
+==== Xmllint
+
+.xmllint
+[source,shell]
+---------------------------------------------
+xmllint --shell XML-FILE <<<$'setrootns\ncd /office:document/body/\ncat'
 ---------------------------------------------
 

@@ -489,6 +489,8 @@ qemu-system-x86_64 --enable-kvm --nographic -cpu host -m 1000 \
 
 -------------
 
+- https://www.kernel.org/doc/html/latest/filesystems/9p.html
+
 .9p
 [source,shell]
 -------------

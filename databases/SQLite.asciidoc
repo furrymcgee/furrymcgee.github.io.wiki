@@ -114,3 +114,5 @@ YASH
 ----------
 include::zipfile.sqlite[]
 ----------
+
+- https://sqlite.org/tclsqlite.html#serialize

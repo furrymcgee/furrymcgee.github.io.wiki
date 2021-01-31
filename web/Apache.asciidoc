@@ -86,7 +86,6 @@ With ngircd its possible to make a personal server.
 
 - file:///usr/share/doc/ngircd/PAM.txt
 - https://en.wikipedia.org/wiki/RSA_(cryptosystem)
-- https://freenode.net/kb/answer/certfp
 - http://lug.oregonstate.edu/blog/irc-and-ssl/
 - https://freenode.net/kb/answer/certfp
 - http://www.andrews-corner.org/linux/irssi.html

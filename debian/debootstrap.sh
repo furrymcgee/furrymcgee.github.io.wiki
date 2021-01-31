@@ -4,12 +4,12 @@
 # set -o physical
 cd -P "$(mktemp -d)" || exit 1
 
-apt-get install --yes debootstrap schroot fuseiso
+apt-get install --yes debootstrap schroot fuseiso ca-certificates
 
 locate devuan_jessie_1.0.0_i386_CD.iso |
 xargs -r -I@ cp -avu @ ..
 
-wget --continue --no-check-certificate --directory-prefix=.. \
+wget --continue --directory-prefix=.. \
 	https://files.devuan.org/devuan_jessie/installer-iso/devuan_jessie_1.0.0_i386_CD.iso
 	# https://files.devuan.org/devuan_ascii/installer-iso/devuan_ascii_2.1_i386_cd-1.iso
 	# ftp://ftp.nluug.nl/pub/os/Linux/distr/devuan/devuan_ascii/installer-iso/devuan_ascii_2.0.0_i386_cd-1.iso
@@ -51,6 +51,7 @@ bash -ex <<-BASH
 				apt-utils
 				bsdutils
 				bzip2
+				ca-certificates
 				file
 				libc6
 				less
