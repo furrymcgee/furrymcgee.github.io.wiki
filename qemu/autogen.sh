@@ -12,7 +12,8 @@
 # Following commands will install cygwin/sshd:
 # net use z: \\samba\share
 
-# \\samba\share\cygwin-auto-install\cygwin-install.bat
+## \\samba\share\cygwin-auto-install\cygwin-install.bat
+# Z:\cygwin-auto-install\cygwin-install.bat
 # c:\cygwin\bin\bash -l -c "sed -i /etc/fstab -e /^none/s/posix=0/posix=1/ -e '$a//samba/share /mnt smbfs noacl 0 0'"
 # c:\cygwin\bin\bash -l -c "ssh-host-config --yes && cygrunsrv -S sshd"
 # exit
