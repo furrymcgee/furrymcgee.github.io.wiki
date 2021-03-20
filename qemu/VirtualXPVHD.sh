@@ -224,11 +224,10 @@ guestfish -a windows.raw -i <<-'EOF'
 	rm /WINDOWS/inf/cpu.inf
 EOF
 
-qemu-img convert -f raw -O qcow2 windows.raw VirtualXPVHD
-qemu-img snapshot VirtualXPVHD -c VirtualXPVHD
-
-find -! -name VirtualXPVHD -delete
-
-mv -vn VirtualXPVHD ..
+qemu-img convert -f raw -O qcow2 windows.raw VirtualXPVHD.~1~
+find -! -name VirtualXPVHD.~1~ -delete
+qemu-img create VirtualXPVHD -b VirtualXPVHD.~1~ -f qcow2
+mv -vn VirtualXPVHD VirtualXPVHD.~1~ ..
 cd -
 rmdir $OLDPWD
+

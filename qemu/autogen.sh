@@ -53,7 +53,7 @@ sysconf_DATA = README
 ../tmux-0/default: ../VirtualXPVHD
 	ifconfig tap0 0
 	tmux new-window -n qemu \
-		"qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -netdev tap,id=tap1,ifname=tap1 -device rtl8139,netdev=tap1 -drive file=$< -device AC97 -usb -device usb-tablet -nographic -vnc :0 -chardev stdio,mux=on,id=char0 -mon chardev=char0,mode=readline -serial none ; tmux wait -S qemu"
+		"qemu-system-x86_64 --enable-kvm -cpu host -smp 1 -m 2G -netdev tap,id=tap1,ifname=tap1 -device rtl8139,netdev=tap1 -drive file=$< -device AC97 -usb -nographic -vnc :0 -chardev stdio,mux=on,id=char0 -mon chardev=char0,mode=readline -serial none ; tmux wait -S qemu"
 	sleep 3
 	brctl addbr br0 || true
 	ifconfig br0 192.168.33.100 || exit 1
@@ -74,7 +74,7 @@ sysconf_DATA = README
 	ssh-keyscan -t rsa "192.168.33.152" >> ~/.ssh/known_hosts && \
 	make check RUNTESTFLAGS=--target_board\ ssh && \
 	tmux new-window \
-		"ssh Administrator@${VNC} LANG=C TZ=CET TERM=linux tmux; tmux wait -S ssh"
+		"ssh -t Administrator@${VNC} LANG=C TZ=CET TERM=linux tmux; tmux wait -S ssh"
 	tmux wait ssh # Use SSH login with cygwin shell
 	tmux wait qemu # Quit QEMU
 MAKE
