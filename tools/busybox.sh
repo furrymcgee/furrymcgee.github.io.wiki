@@ -106,8 +106,9 @@ SED
 			path = /mnt
 			guest ok = yes
 			browsable = yes
+			guest account = nobody
 			guest only = yes
-            admin users = nobody
+			admin users = nobody
 	SMB
 
 	# renew dhcp after login

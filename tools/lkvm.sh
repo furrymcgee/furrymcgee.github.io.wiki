@@ -104,6 +104,7 @@ SED
 			browsable = yes
 			guest account = nobody
 			guest only = yes
+			admin users = nobody
 	SMB
 
 	useradd jenkins --create-home
